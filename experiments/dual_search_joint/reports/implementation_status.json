@@ -1,0 +1,68 @@
+{
+  "generated_at": "2026-11-03",
+  "protocol_revision": "v1",
+  "spec": "instruction_markdown_files/S1_S2_Five_Arm_Joint_Training_Implementation.md (v1.0)",
+  "module_root": "/mnt/songzijun/SearchAgent-PostTraining/experiments/dual_search_joint",
+
+  "implementation": {
+    "status": "IMPLEMENTED",
+    "files": {
+      "common": ["config.py", "rng.py", "hashing.py", "io_utils.py", "logging_utils.py"],
+      "env": ["prompts.py", "state.py", "controller.py", "retrieval_client.py", "reward.py"],
+      "policies": ["s1_readout.py", "loaders.py", "s2_adapter.py", "s1_worker.py", "stub_engine.py"],
+      "rollout": ["records.py", "dual_search_loop.py", "group_collector.py", "serializers.py"],
+      "training": ["advantage.py", "losses.py", "budgets.py", "checkpoints.py", "coordinator.py", "verl_bridge.py"],
+      "evaluation": ["metrics.py", "paired_bootstrap.py", "evaluate.py", "cross_pair.py", "report.py", "report_cli.py", "cross_pair_cli.py"],
+      "data": ["prepare.py", "split.py", "audit_overlap.py", "demo_source.py"],
+      "scripts": ["doctor.py", "prepare_init.py", "smoke.py", "train.py", "combine.py", "evaluate_all.py", "runtime.py"],
+      "configs": ["base.yaml", "arm x5", "budget x3", "model x3"],
+      "tests": 7,
+      "manifests": ["dependencies.yaml", "train_demo.json", "heldout_demo.json"]
+    }
+  },
+
+  "verification": {
+    "pytest": {"status": "PASS", "n_tests": 84, "n_failed": 0,
+               "command": "python3 -m pytest tests  (84 passed in 21s, CPU-only dev machine)",
+               "covers": "spec §17 acceptance table: readout/replay/gradient-ownership/group-advantage/controller-masks/checkpoint-pair/budget-ledger"},
+    "smoke": {"status": "PASS", "stages": ["readout", "replay", "freeze", "gradient", "sync"],
+              "report": "reports/smoke/smoke_report.json",
+              "note": "stub-level; GPU/real-model stages NOT_RUN (§17.1 backend tolerance requires real vLLM measurement, NOT fabricated)"},
+    "stub_pipeline": {"status": "PASS",
+                      "ran": ["train arm=joint (2 outer iters)", "train arm=s1_only", "train arm=s2_only",
+                              "combine A3 (provenance gate exercised: rejection + acceptance)",
+                              "evaluate_all frozen/s1_only/s2_only/independent_combine/joint",
+                              "report_cli with budget views + cross-pair plan"],
+                      "data": "data/demo synthetic plumbing data — NOT eligible for formal results"},
+    "honesty": "All stub/demo results are plumbing checks. No formal metrics exist. EM=0 in stub runs is by construction (deterministic stub engine emits hash strings)."
+  },
+
+  "not_run": {
+    "gpu_training": "NOT_RUN — dev machine has no GPU (nvidia-smi missing); requires CloudML/cluster run with locked verl+vllm+peft",
+    "s2_weight_sync_via_verl": "NOT_RUN — requires verl Ray trainer on GPU machine (bridge skeleton in training/verl_bridge.py)",
+    "backend_logprob_delta": "NOT_RUN — §17.1 requires measuring 32-128 real short calls and pre-registering thresholds; no made-up constants",
+    "searchjev_init": "BLOCKED — SearchJev repo not checked out in this workspace; M0 requires locking searchjev_commit and building S1₀ per §3.2",
+    "search_r1_retrieval": "BLOCKED — Search-R1 service not deployed; HttpRetriever endpoint adaptation pending",
+    "real_data": "NOT_RUN — HotpotQA/2Wiki/MuSiQue/PopQA/NQ/BrowseComp-Plus preparation (data/prepare.py) awaits source downloads; demo data only proves plumbing",
+    "s1_label_token_verification": "NOT_RUN on dev machine — requires actual tokenizer (loaders.build_s1_label_spaces); raises loudly if A/B not single tokens"
+  },
+
+  "key_design_facts": {
+    "a3_semantics": "combine.py generates manifest ONLY (zero training); provenance gate checks A1's partner hash == S2₀ and A2's partner hash == S1₀, rejects otherwise (tested)",
+    "s2_call_replay": "call-level: each S2Event stores its own prompt_ids/response_ids; earlier outputs in later prompts are context, never re-trained",
+    "fixed_denominator": "S1 loss /(B*36), S2 loss /(B*8192); B = optimizer-minibatch episode count; pre-registered horizons enforced by coordinator (raises on other values)",
+    "advantage_scope": "one group-advantage per ORIGINAL question, population std, zero-variance groups -> 0 (recorded, never filtered)",
+    "forced_stop": "last round forces STOP without sampling — no stop-action event, no fake logprob; same round's doc judgments recorded (tested)",
+    "frozen_partner": "no optimizer object for untrained roles; scheduler never advances; opportunities recorded (§15); stub & real identical contract",
+    "pair_checkpoint": "atomic commit (staging→rename→manifest); resume rolls back to last COMMITTED pair; refuses overwrite; half-committed staging ignored (tested)"
+  },
+
+  "next_steps": [
+    "M0: checkout SearchJev + Search-R1 at locked SHAs; run scripts.doctor on GPU machine; fill manifests/dependencies.yaml RESOLVE_* entries",
+    "M0: scripts.prepare_init (merge SearchJev LoRA -> S1₀ -> fresh RL LoRA -> 32-input identity check)",
+    "M1: real retrieval + 32-question frozen eval, hand-audit 10 traces",
+    "M2-M5: A1/A2/A3/A4 acceptance per §18 with real models",
+    "M6: single-seed pilot Q=4 G=4 16 iters; record costs honestly",
+    "M7: full protocol P, 3 seeds, then 27B scale"
+  ]
+}

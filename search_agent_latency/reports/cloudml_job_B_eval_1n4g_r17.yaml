@@ -1,0 +1,44 @@
+jobName: yewu-exp-searchagent-B-eval-1n4g-20261107-r17
+description: B-eval-r17（tool-exec-error 诊断行）：r16 证实 [search-error] 未触发=错误不在 server
+  error dict 透传，而在 _execute_tool_call 内层 except（retrieval 调用链抛异常）——该分支此前只进对话序列不可采样。r17=内层
+  except 打 [tool-exec-error] tool+args+异常类型与文本到 stderr。一击定位。
+accessType: PRIVATE
+imageConfig:
+  imageUrl: micr.cloud.mioffice.cn/songzijun/songzijun-cto:3050749-songzijun-cto
+  imageCommand: bash /mnt/songzijun/SearchAgent-PostTraining/search_agent_latency/scripts/cluster/cloudml_entry_B_eval.sh
+juiceFsMountConfigs:
+- volume: songzijun
+  juiceFsCluster: bj9-cloudml
+  subPath: /
+  mountPath: /mnt/songzijun
+  readOnly: false
+envConfigs:
+- key: PYTHONUNBUFFERED
+  value: '1'
+queueId: '2334'
+priority: 8
+preemptible: false
+framework: pytorch
+resourceConfigs:
+- nodeRole: worker
+  nodeNumber: 1
+  perNodeResourceSpec:
+    resourcePriority: GUARANTEED_PUBLIC
+    resourceName: cloudml.ng1gm402-8-8.20-224
+    resourceNumber: 8
+retryConfig:
+  enableRetry: true
+  maxRetryTimes: 10
+  policySets:
+  - JobFailed
+enableTensorboard: false
+enableMetrics: false
+alertConfig:
+  enableAlert: true
+  alertItems:
+  - alertConditions:
+    - FAILED
+    alertLevel: P2
+    alertReceivers:
+      persons:
+      - songzijun

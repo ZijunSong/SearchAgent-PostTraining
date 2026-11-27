@@ -1,0 +1,6 @@
+# Protocol E (§12.2): align total collected episodes at N; A1/A2 checkpoints at
+# N/2 combined. Conclusions phrased as same-collection-budget system results.
+budget:
+  protocol: episodes
+  description: A3 built from N/2+N/2 checkpoints; per-model opportunity is
+    half of A4 — stated as system performance under equal collection budget

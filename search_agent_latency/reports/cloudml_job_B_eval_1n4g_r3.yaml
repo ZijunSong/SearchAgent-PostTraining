@@ -1,0 +1,45 @@
+jobName: yewu-exp-searchagent-B-eval-1n4g-20261104-r3
+description: B-eval-r3（r2=hesis 10 retry：EVAL_IMPORTS_OK/retrieval up 已过（依赖修复生效✓），死在
+  vLLM serve base 600s 不起——eval entry 从不装 vllm，api_server 裸跑 ModuleNotFoundError。r3=entry
+  补四件套 （torch 2.10.0/vllm 0.19.1/tf 5.17.0，Qwen3.8 arch 兼容）+VLLM_SERVE_OK 探测；A entry
+  同步修。3 模型×4 split，rl 有 120min 导出等待门（merger r4=pjxoa 在跑）。
+accessType: PRIVATE
+imageConfig:
+  imageUrl: micr.cloud.mioffice.cn/songzijun/songzijun-cto:3050749-songzijun-cto
+  imageCommand: bash /mnt/songzijun/SearchAgent-PostTraining/search_agent_latency/scripts/cluster/cloudml_entry_B_eval.sh
+juiceFsMountConfigs:
+- volume: songzijun
+  juiceFsCluster: bj9-cloudml
+  subPath: /
+  mountPath: /mnt/songzijun
+  readOnly: false
+envConfigs:
+- key: PYTHONUNBUFFERED
+  value: '1'
+queueId: '2334'
+priority: 5
+preemptible: false
+framework: pytorch
+resourceConfigs:
+- nodeRole: worker
+  nodeNumber: 1
+  perNodeResourceSpec:
+    resourcePriority: GUARANTEED_PUBLIC
+    resourceName: cloudml.ng1gm402-8-8.20-224
+    resourceNumber: 8
+retryConfig:
+  enableRetry: true
+  maxRetryTimes: 10
+  policySets:
+  - JobFailed
+enableTensorboard: false
+enableMetrics: false
+alertConfig:
+  enableAlert: true
+  alertItems:
+  - alertConditions:
+    - FAILED
+    alertLevel: P2
+    alertReceivers:
+      persons:
+      - songzijun

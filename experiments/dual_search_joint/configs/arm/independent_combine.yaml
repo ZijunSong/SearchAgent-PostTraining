@@ -1,0 +1,13 @@
+# A3 independent_combine: NO training. Direct composition of the A1 and A2
+# checkpoints from the same seed (spec §1.1). s1_from/s2_from select the source
+# runs; combine.py builds the manifest and the standard eval entry runs it.
+experiment:
+  arm: independent_combine
+training:
+  train_s1: false
+  train_s2: false
+composition:
+  s1_from_arm: s1_only
+  s2_from_arm: s2_only
+  require_same_seed: true
+  allow_post_combine_updates: false

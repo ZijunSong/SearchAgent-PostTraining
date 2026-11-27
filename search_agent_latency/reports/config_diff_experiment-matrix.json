@@ -1,0 +1,186 @@
+{
+  "status": "PASS",
+  "experiments": [
+    "A",
+    "B",
+    "C",
+    "D"
+  ],
+  "pairs": [
+    {
+      "base": "A",
+      "other": "B",
+      "allowed_diffs": {
+        "agent.executor": [
+          "serial",
+          "parallel"
+        ],
+        "agent.max_calls_per_turn": [
+          1,
+          2
+        ],
+        "experiment": [
+          "A",
+          "B"
+        ],
+        "rl.data_view": [
+          "A",
+          "B"
+        ],
+        "runtime.executor": [
+          "serial",
+          "parallel"
+        ],
+        "runtime.max_calls_per_turn": [
+          1,
+          2
+        ],
+        "runtime.max_concurrency_per_episode": [
+          null,
+          2
+        ],
+        "sft.data_view": [
+          "A",
+          "B"
+        ]
+      },
+      "violating_diffs": {},
+      "missing_required_identical_keys": []
+    },
+    {
+      "base": "A",
+      "other": "C",
+      "allowed_diffs": {
+        "agent.executor": [
+          "serial",
+          "parallel"
+        ],
+        "agent.max_calls_per_turn": [
+          1,
+          2
+        ],
+        "experiment": [
+          "A",
+          "C"
+        ],
+        "rl.data_view": [
+          "A",
+          "C"
+        ],
+        "runtime.executor": [
+          "serial",
+          "parallel"
+        ],
+        "runtime.max_calls_per_turn": [
+          1,
+          2
+        ],
+        "runtime.max_concurrency_per_episode": [
+          null,
+          2
+        ],
+        "sft.data_view": [
+          "A",
+          "C"
+        ]
+      },
+      "violating_diffs": {},
+      "missing_required_identical_keys": []
+    },
+    {
+      "base": "A",
+      "other": "D",
+      "allowed_diffs": {
+        "agent.executor": [
+          "serial",
+          "parallel"
+        ],
+        "agent.max_calls_per_turn": [
+          1,
+          2
+        ],
+        "agent.observation_mode": [
+          "standard",
+          "extractive"
+        ],
+        "compression": [
+          null,
+          {
+            "mode": "extractive_sentences",
+            "compress_search_preview": false,
+            "raw_read_body_budget": 1024,
+            "compact_read_body_budget": 512,
+            "preserve_first_sentence": true,
+            "preserve_neighbor_sentences": 1,
+            "deduplicate_already_visible_sentences": true,
+            "rewrite_history": false,
+            "neural_compressor": null
+          }
+        ],
+        "experiment": [
+          "A",
+          "D"
+        ],
+        "rl.data_view": [
+          "A",
+          "D"
+        ],
+        "runtime.executor": [
+          "serial",
+          "parallel"
+        ],
+        "runtime.max_calls_per_turn": [
+          1,
+          2
+        ],
+        "runtime.max_concurrency_per_episode": [
+          null,
+          2
+        ],
+        "runtime.observation_mode": [
+          "standard",
+          "extractive"
+        ],
+        "sft.data_view": [
+          "A",
+          "D"
+        ]
+      },
+      "violating_diffs": {},
+      "missing_required_identical_keys": []
+    }
+  ],
+  "violations": [],
+  "violation_count": 0,
+  "missing_required_identical_keys": [],
+  "checked_allowed_keys": [
+    "agent.executor",
+    "agent.max_calls_per_turn",
+    "agent.observation_mode",
+    "compression",
+    "experiment",
+    "rl.data_view",
+    "runtime",
+    "sft.data_view",
+    "system_instruction"
+  ],
+  "required_identical_keys": [
+    "assets.model_repo",
+    "assets.model_dtype",
+    "assets.thinking",
+    "training.sft.unique_queries",
+    "training.sft.epochs",
+    "training.sft.lr",
+    "training.sft.global_batch_size",
+    "training.sft.loss",
+    "training.rl.iterations",
+    "training.rl.prompt_batch_size",
+    "training.rl.samples_per_prompt",
+    "training.rl.kl_coef",
+    "retrieval.top_k",
+    "protocol.read_window_max_tokens",
+    "budget.max_atomic_calls",
+    "budget.max_assistant_turns"
+  ],
+  "generated_at": "2026-10-29T16:10:30.541000"
+}

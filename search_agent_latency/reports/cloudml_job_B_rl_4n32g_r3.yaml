@@ -1,0 +1,61 @@
+jobName: yewu-exp-searchagent-B-rl-4n32g-20261103-r3
+description: B-rl-4n32g-r3（r2=aepgf 20 重试烧完：4 节点 gang 反复混入 570 池（slave83），sleep 90/240s
+  都救不了——好节点池凑不齐 4 台。管理员建议：驱动版本差异用 CUDA forward compatibility 解决，去掉门禁退出逻辑。entry 已改：<580
+  节点解包预置的 cuda-compat-13-0(580.105.08) deb 注入 LD_LIBRARY_PATH（M402=数据中心卡支持 forward
+  compat），>=580 节点跳过；compat 无效会在 VERL_PREFLIGHT 的 torch.cuda.is_available() 显式暴露。RL
+  配置不变：export_sft 起训 GRPO 200 it。
+accessType: PRIVATE
+imageConfig:
+  imageUrl: micr.cloud.mioffice.cn/songzijun/songzijun-cto:3050749-songzijun-cto
+  imageCommand: bash /mnt/songzijun/SearchAgent-PostTraining/search_agent_latency/scripts/cluster/cloudml_entry_A.sh
+modelUri: ''
+juiceFsMountConfigs:
+- volume: songzijun
+  juiceFsCluster: bj9-cloudml
+  subPath: /
+  mountPath: /mnt/songzijun
+  readOnly: false
+envConfigs:
+- key: OUT
+  value: /mnt/songzijun/outputs/searchagent-latency-B-seed1
+- key: SAL_EXPERIMENT
+  value: B
+- key: PYTHONUNBUFFERED
+  value: '1'
+- key: SAL_STAGES
+  value: rl
+- key: SAL_NNODES
+  value: '4'
+queueId: '2334'
+priority: 5
+preemptible: false
+framework: pytorch
+resourceConfigs:
+- nodeRole: worker
+  nodeNumber: 4
+  perNodeResourceSpec:
+    resourcePriority: GUARANTEED_PUBLIC
+    resourceName: cloudml.ng1gm402-8-8.20-224
+    resourceNumber: 8
+  elastic: false
+  preemptible: false
+enableTensorboard: false
+enableMetrics: false
+retryConfig:
+  enableRetry: true
+  maxRetryTimes: 20
+  policySets:
+  - JobFailed
+rdma: true
+diagOptions:
+- name: HangDetection
+  enable: false
+alertConfig:
+  enableAlert: true
+  alertItems:
+  - alertConditions:
+    - FAILED
+    alertLevel: P2
+    alertReceivers:
+      persons:
+      - songzijun

@@ -1,0 +1,51 @@
+jobName: yewu-exp-dual-joint-1n8g-20261126-r1
+description: 场景标签:MemQA-General-V5 | 项目:MiSearchAgent S1/S2五路对照实验 | 实验目的:A4(joint) S1/S2联合训练1-epoch——双RL LoRA同coordinator(train_s1+train_s2)，v1.2 binary_em奖励，对齐A1 1250 iter=1epoch口径；前置2-iter烟测已SUCCEED(fs5qy:双adapter pair committed，reward 0.539→0.588，稳态5.3min/iter) | 预估运行时长:110小时(5.3min/iter×1250，按烟测稳态实测) | 预期产出:50个committed pair(每25iter双adapter)+DONE=SUCCEED+iterations.jsonl 1250行 | 停止条件:跑满1250 iter自动停；连续崩溃3次转人工
+accessType: PUBLIC
+tags:
+    - MemQA-General-V5
+imageConfig:
+    imageUrl: micr.cloud.mioffice.cn/songzijun/songzijun-cto:3050749-songzijun-cto
+    imageCommand: bash /mnt/songzijun/SearchAgent-PostTraining/experiments/dual_search_joint/scripts/cluster/cloudml_entry_dual_train.sh
+modelUri: ""
+juiceFsMountConfigs:
+    - volume: songzijun
+      juiceFsCluster: bj9-cloudml
+      subPath: /
+      mountPath: /mnt/songzijun
+      readOnly: false
+envConfigs:
+    - key: OUT
+      value: /mnt/songzijun/outputs/dual_joint_1n8g_20261126_r1
+    - key: SAL_ARM
+      value: joint
+    - key: TRAIN_ITERS
+      value: "1250"
+queueId: "2334"
+priority: 5
+preemptible: false
+framework: pytorch
+resourceConfigs:
+    - nodeRole: worker
+      nodeNumber: 1
+      perNodeResourceSpec:
+        resourcePriority: GUARANTEED_PUBLIC
+        resourceName: cloudml.ng1gm402-8-8.20-224
+        resourceNumber: 8
+      elastic: false
+      preemptible: false
+enableTensorboard: false
+enableMetrics: true
+retryConfig:
+    enableRetry: false
+    maxRetryTimes: 0
+    policySets: []
+rdma: false
+alertConfig:
+    enableAlert: true
+    alertItems:
+        - alertConditions:
+            - FAILED
+          alertLevel: P2
+          alertReceivers:
+            persons:
+                - songzijun

@@ -1,0 +1,51 @@
+jobName: yewu-exp-dual-search-joint-A0-frozen-1n8g-20261105-r15
+description: A0 v1.1 =r15 pri8。v1.1=protocol_revision 升级(S2 call prompt 加 one-shot 格式示例+must END with 闭标签,修 r14 invalid_answer 44.8%)。S1 不动(探针证明校准健康,首轮 STOP 是合理行为)。其余同 r14:SearchJev-0.8B+Qwen3.5-9B+SAL BM25,hotpot1000+musique1000。
+accessType: PRIVATE
+imageConfig:
+  imageUrl: micr.cloud.mioffice.cn/songzijun/songzijun-cto:3050749-songzijun-cto
+  imageCommand: bash /mnt/songzijun/SearchAgent-PostTraining/experiments/dual_search_joint/scripts/cluster/cloudml_entry_dual_a0.sh
+modelUri: ''
+juiceFsMountConfigs:
+- volume: songzijun
+  juiceFsCluster: bj9-cloudml
+  subPath: /
+  mountPath: /mnt/songzijun
+  readOnly: false
+envConfigs:
+- key: OUT
+  value: /mnt/songzijun/outputs/dual_search_joint_a0_v11_20261105_r15
+- key: PYTHONUNBUFFERED
+  value: '1'
+queueId: '2334'
+priority: 8
+preemptible: false
+framework: pytorch
+resourceConfigs:
+- nodeRole: worker
+  nodeNumber: 1
+  perNodeResourceSpec:
+    resourcePriority: GUARANTEED_PUBLIC
+    resourceName: cloudml.ng1gm402-8-8.20-224
+    resourceNumber: 8
+  elastic: false
+  preemptible: false
+enableTensorboard: false
+enableMetrics: false
+retryConfig:
+  enableRetry: true
+  maxRetryTimes: 5
+  policySets:
+  - JobFailed
+rdma: false
+diagOptions:
+- name: HangDetection
+  enable: false
+alertConfig:
+  enableAlert: true
+  alertItems:
+  - alertConditions:
+    - FAILED
+    alertLevel: P2
+    alertReceivers:
+      persons:
+      - songzijun

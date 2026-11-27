@@ -1,0 +1,44 @@
+jobName: yewu-exp-searchagent-B-eval-1n4g-20261105-r5
+description: B-eval-r5（r4=91v4z 实测重大进展：vLLM serve base 起来+retrieval up+评测真跑了 68 episode，但
+  100% chat 请求 400（A-eval wxlqw 同病 80/81）——driver raise_for_status 吞了响应体无法定位。r5=eval_driver
+  400 时抛 resp.text[:500]（错误进 eval_*.log），跑 3 分钟即可见真因。其余同 r4。
+accessType: PRIVATE
+imageConfig:
+  imageUrl: micr.cloud.mioffice.cn/songzijun/songzijun-cto:3050749-songzijun-cto
+  imageCommand: bash /mnt/songzijun/SearchAgent-PostTraining/search_agent_latency/scripts/cluster/cloudml_entry_B_eval.sh
+juiceFsMountConfigs:
+- volume: songzijun
+  juiceFsCluster: bj9-cloudml
+  subPath: /
+  mountPath: /mnt/songzijun
+  readOnly: false
+envConfigs:
+- key: PYTHONUNBUFFERED
+  value: '1'
+queueId: '2334'
+priority: 5
+preemptible: false
+framework: pytorch
+resourceConfigs:
+- nodeRole: worker
+  nodeNumber: 1
+  perNodeResourceSpec:
+    resourcePriority: GUARANTEED_PUBLIC
+    resourceName: cloudml.ng1gm402-8-8.20-224
+    resourceNumber: 8
+retryConfig:
+  enableRetry: true
+  maxRetryTimes: 10
+  policySets:
+  - JobFailed
+enableTensorboard: false
+enableMetrics: false
+alertConfig:
+  enableAlert: true
+  alertItems:
+  - alertConditions:
+    - FAILED
+    alertLevel: P2
+    alertReceivers:
+      persons:
+      - songzijun

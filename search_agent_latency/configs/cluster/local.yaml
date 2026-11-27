@@ -1,0 +1,17 @@
+profile: slurm_4x8
+launcher: ssh
+nodes: 4
+gpus_per_node: 8
+hosts: []
+network_iface: null
+shared_env:
+  SAL_ARTIFACTS_ROOT: /mnt/songzijun/SearchAgent-PostTraining/search_agent_latency/artifacts
+  SAL_MASTER_ADDR: null
+  SAL_MASTER_PORT: null
+status: INCOMPLETE
+missing:
+- 'hosts: 无法从调度器/SSH 发现真实主机（需提供 4 个节点主机名或 slurm 分区）'
+- 'network_iface: 无法通过默认路由发现网卡名'
+- 'local_gpu: nvidia-smi unavailable: FileNotFoundError: [Errno 2] No such file or
+  directory: ''nvidia-smi'''
+generated_at: '2026-10-27T05:54:36.435260+00:00'

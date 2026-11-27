@@ -1,0 +1,55 @@
+jobName: yewu-exp-searchagent-A-eval-1n4g-20261106-r11
+description: A-eval-r10（r9=rlzpg 第四层 400 定案：runner 历史 assistant 消息带结构化 tool_calls(type=function)，而
+  r8/vLLM 0.32 的 message 校验只认 type=custom 形态→3 errors。修=runner 四处全删结构化 tool_calls——content
+  已含完整 <tool_call> XML（qwen3.8 模板按 content 渲染语义等价），与训练 rollout 的文本协议完全一致。并发 64 保持。
+  r10=pezid 并发 64 过载：vLLM TP=4 排队致单题超 180s episode deadline → 全灭（timeout 255/256）。r11=并发回
+  16（r8 实测 7.7 ep/min 稳定，单题 122s<180s）。四层 400/根因修复维持。
+accessType: PRIVATE
+imageConfig:
+  imageUrl: micr.cloud.mioffice.cn/songzijun/songzijun-cto:3050749-songzijun-cto
+  imageCommand: bash /mnt/songzijun/SearchAgent-PostTraining/search_agent_latency/scripts/cluster/cloudml_entry_A_eval.sh
+modelUri: ''
+juiceFsMountConfigs:
+- volume: songzijun
+  juiceFsCluster: bj9-cloudml
+  subPath: /
+  mountPath: /mnt/songzijun
+  readOnly: false
+envConfigs:
+- key: OUT
+  value: /mnt/songzijun/outputs/searchagent-latency-A-eval
+- key: PYTHONUNBUFFERED
+  value: '1'
+queueId: '2334'
+priority: 5
+preemptible: false
+framework: pytorch
+resourceConfigs:
+- nodeRole: worker
+  nodeNumber: 1
+  perNodeResourceSpec:
+    resourcePriority: GUARANTEED_PUBLIC
+    resourceName: cloudml.ng1gm402-8-8.20-224
+    resourceNumber: 8
+  elastic: false
+  preemptible: false
+enableTensorboard: false
+enableMetrics: false
+retryConfig:
+  enableRetry: true
+  maxRetryTimes: 10
+  policySets:
+  - JobFailed
+rdma: false
+diagOptions:
+- name: HangDetection
+  enable: false
+alertConfig:
+  enableAlert: true
+  alertItems:
+  - alertConditions:
+    - FAILED
+    alertLevel: P2
+    alertReceivers:
+      persons:
+      - songzijun

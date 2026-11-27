@@ -1,0 +1,20 @@
+# 全局语料 hotpot_musique_pooled_v1 构建配置（00 §5.2）
+corpus_name: hotpot_musique_pooled_v1
+sources:
+  - dataset: hotpotqa
+    repo: hotpotqa/hotpot_qa
+    config: distractor
+    splits: [train, validation]
+    field: context                 # title + sentences 全部文档
+  - dataset: musique
+    file: musique_ans_v1.0_dev.jsonl
+    splits: [dev]
+    field: paragraphs
+dedup:
+  key: sha256(title + canonical_text)
+  doc_id: "d_<sha256前16位>"
+  keep_aliases: true               # 保留所有源 ID 别名映射
+mu_sique_paragraph_as_document: true   # 每个原始 paragraph = 一个文档，内部 sid=0
+private_labels_dir: private_labels/    # 答案/support 标签；agent/压缩器/工具服务无读取接口
+public_corpus_dir: public_corpus/
+split_seed: 20261027

@@ -1,0 +1,44 @@
+jobName: yewu-exp-searchagent-B-eval-1n4g-20261107-r21
+description: B-eval-r21（sft 输出原文 dump 诊断）：r20 实锤 sft 126tok/轮全 no_calls（split/解析器对拍往返一致、解析器本身没毛病）——sft
+  实际输出形态未知。r21=runner dump 每回合模型输出原文前 200 字符到 stderr（SAL_EVAL_DUMP_TEXT=1）+ 只评 sft（快速拿真容）。[lm-text]
+  行一亮，no_calls 之谜终局。
+accessType: PRIVATE
+imageConfig:
+  imageUrl: micr.cloud.mioffice.cn/songzijun/songzijun-cto:3050749-songzijun-cto
+  imageCommand: bash /mnt/songzijun/SearchAgent-PostTraining/search_agent_latency/scripts/cluster/cloudml_entry_B_eval.sh
+juiceFsMountConfigs:
+- volume: songzijun
+  juiceFsCluster: bj9-cloudml
+  subPath: /
+  mountPath: /mnt/songzijun
+  readOnly: false
+envConfigs:
+- key: PYTHONUNBUFFERED
+  value: '1'
+queueId: '2334'
+priority: 8
+preemptible: false
+framework: pytorch
+resourceConfigs:
+- nodeRole: worker
+  nodeNumber: 1
+  perNodeResourceSpec:
+    resourcePriority: GUARANTEED_PUBLIC
+    resourceName: cloudml.ng1gm402-8-8.20-224
+    resourceNumber: 8
+retryConfig:
+  enableRetry: true
+  maxRetryTimes: 10
+  policySets:
+  - JobFailed
+enableTensorboard: false
+enableMetrics: false
+alertConfig:
+  enableAlert: true
+  alertItems:
+  - alertConditions:
+    - FAILED
+    alertLevel: P2
+    alertReceivers:
+      persons:
+      - songzijun

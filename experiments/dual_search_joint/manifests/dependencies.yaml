@@ -1,0 +1,21 @@
+# manifests/dependencies.yaml — spec §2.4
+# 下列值必须由实际运行机器填写；正式实验禁止未填 revision 或 SHA。
+# 本机（开发机，无 GPU）探测到的值如实填写；RESOLVE 标记项在集群机器上补齐。
+# 规则：先通过 §18 smoke，再锁依赖；不要照搬 Search-R1 旧环境 + 最新 verl 混装。
+
+python_version: "3.12.10"            # RESOLVE_ON_MACHINE（本机 3.12.10 已探明）
+cuda_driver: RESOLVE_ON_MACHINE      # 本机无 GPU（nvidia-smi MISSING）
+torch_version: "2.14.0+cu130"        # 本机 CPU 探测值；集群用锁定镜像内的版本
+verl_commit: 7e14b6be05ab19b2edc63543d25dde901abcc81e   # 已检出（search_agent_latency/third_party/verl）
+vllm_version: RESOLVE_ON_MACHINE     # 集群锁定（verl 配套版本，见 doctor 输出）
+transformers_version: "5.17.0"       # 本机探测；集群按训练要求锁定（≥5.6 支持 Qwen3.5）
+peft_version: RESOLVE_ON_MACHINE     # 本机未安装（s1_training=MISSING）
+flash_linear_attention_version: RESOLVE_ON_MACHINE   # Qwen3.5 混合注意力所需
+searchjev_commit: RESOLVE_FULL_SHA   # 仓库未检出 — M0 前必须检出并锁定
+search_r1_commit: RESOLVE_FULL_SHA   # 仓库未检出 — 检索服务复用前锁定
+container_digest: RESOLVE_IF_USED
+
+notes:
+  - 本文件由 scripts/doctor 在目标机器重新生成时更新（依赖版本来自实际 import）
+  - 探测时间 2026-11-03；本机 GPU=MISSING、vllm/ray/hydra/peft 未安装（doctor.json readiness 如实记录）
+  - SearchJev/Search-R1 未检出是 M0 阻塞项，不得用替身模型冒充 S1₀ 跑正式实验

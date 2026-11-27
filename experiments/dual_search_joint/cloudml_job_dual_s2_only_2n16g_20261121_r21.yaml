@@ -1,0 +1,49 @@
+jobName: yewu-exp-dual-s2_only-2n16g-20261121-r21
+description: A2(s2_only) r21（2n16g，从 iter401 resume 到 1 epoch=iter1250 后手动停）：r20(qw7ta) 第十灭 @iter421=碎片化 OOM（57.75 alloc+7.95 reserved-unalloc，变长 chunk 碎块 400+ iters 打毛 allocator，长尾 5.36GB 单块差 1.52GB）。修三件=PYTORCH_ALLOC_CONF expandable_segments+逐 chunk del/empty_cache+chunk 2048→1024（数学线性等价）。resume 载荷=16 pair+provenance 迁移，manifest staging 死链已修（历史 resume 疑似只恢复版本号没恢复权重，本轮起读 pair_N/s2 本体，lora_B 248 全非零实锤）+pair_000400 权重 MD5 对账。余 849 iter ≈63h，预计 11-24 到 iter1250。
+accessType: PUBLIC
+tags:
+    - MemQA-General-V5
+imageConfig:
+    imageUrl: micr.cloud.mioffice.cn/songzijun/songzijun-cto:3050749-songzijun-cto
+    imageCommand: bash /mnt/songzijun/SearchAgent-PostTraining/experiments/dual_search_joint/scripts/cluster/cloudml_entry_dual_train.sh
+modelUri: ""
+juiceFsMountConfigs:
+    - volume: songzijun
+      juiceFsCluster: bj9-cloudml
+      subPath: /
+      mountPath: /mnt/songzijun
+      readOnly: false
+envConfigs:
+    - key: OUT
+      value: /mnt/songzijun/outputs/dual_s2_only_2n16g_20261121_r21
+    - key: SAL_ARM
+      value: s2_only
+queueId: "2334"
+priority: 5
+preemptible: false
+framework: pytorch
+resourceConfigs:
+    - nodeRole: worker
+      nodeNumber: 2
+      perNodeResourceSpec:
+        resourcePriority: GUARANTEED_PUBLIC
+        resourceName: cloudml.ng1gm402-8-8.20-224
+        resourceNumber: 8
+      elastic: false
+      preemptible: false
+enableTensorboard: false
+enableMetrics: false
+retryConfig:
+    enableRetry: false
+    maxRetryTimes: 0
+    policySets: []
+rdma: true
+alertConfig:
+    enableAlert: true
+    alertItems:
+        - alertConditions:
+            - FAILED
+          alertLevel: P2
+          alertReceivers:
+            persons:
+                - songzijun

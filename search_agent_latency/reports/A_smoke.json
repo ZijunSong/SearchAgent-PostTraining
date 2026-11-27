@@ -1,0 +1,15 @@
+{
+  "experiment": "A",
+  "cluster": "configs/cluster/local.yaml",
+  "checks": [
+    {
+      "check": "unit_tests",
+      "status": "PASS"
+    },
+    {
+      "check": "train_smoke",
+      "status": "NOT_RUN",
+      "reason": "no real 4x8 GPU cluster visible (static checks only)"
+    }
+  ]
+}

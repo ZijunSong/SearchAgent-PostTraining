@@ -1,0 +1,53 @@
+{
+  "experiment": "A",
+  "artifacts": {
+    "sft_train.parquet": {
+      "path": "/tmp/pytest-of-root/pytest-827/test_select_export_roundtrip_l0/artifacts/data/A/sft_train.parquet",
+      "sha256": "f2b04d53290ea9c34544e232ce4fb833b3e99c48a7a96c450b18cb2501ba59e2",
+      "rows": 2,
+      "query_id_order": [
+        "hotpot:d0",
+        "hotpot:d2"
+      ],
+      "order_sha256": "f734d5d4e863ae55c7627a0313d5c69bd692554b98a5a69d6b8385482716a12a"
+    },
+    "sft_val.parquet": {
+      "path": "/tmp/pytest-of-root/pytest-827/test_select_export_roundtrip_l0/artifacts/data/A/sft_val.parquet",
+      "sha256": "208c9124bc90705051255253dbfb07a22359394d279fbad9db0bb57a015c8ff5",
+      "rows": 0,
+      "query_id_order": [],
+      "order_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "rl_train.parquet": {
+      "path": "/tmp/pytest-of-root/pytest-827/test_select_export_roundtrip_l0/artifacts/data/A/rl_train.parquet",
+      "sha256": "f10ba0c5a4a323e97178e1d488319e2685b075668ca217f1dd19b371050c7584",
+      "rows": 4,
+      "query_id_order": [
+        "hotpot:rl0",
+        "hotpot:rl1",
+        "hotpot:rl2",
+        "hotpot:rl3"
+      ],
+      "order_sha256": "012ebe469608e06f31c12b558e4658add6f9a5d69652e7333161951a39be4249"
+    },
+    "rl_val.parquet": {
+      "path": "/tmp/pytest-of-root/pytest-827/test_select_export_roundtrip_l0/artifacts/data/A/rl_val.parquet",
+      "sha256": "1512f1338bf6a43792b161e46863884e88f83f8093a43448d345ac3447a49843",
+      "rows": 1,
+      "query_id_order": [
+        "hotpot:rv0"
+      ],
+      "order_sha256": "322a8627026f8e00f5ded19c56a362f5946875bf124358ba84c17411fdb665dc"
+    }
+  },
+  "query_schedule": {
+    "path": "/tmp/pytest-of-root/pytest-827/test_select_export_roundtrip_l0/artifacts/data/A/query_schedule.jsonl",
+    "sha256": "04edf5a00d1d769696d6b21d6c0937073f257aeb4c65e79472cb77e7d036f8a9",
+    "rows": 4,
+    "iterations": 2,
+    "prompts_per_iter": 2,
+    "rollouts_per_prompt": 4,
+    "schedule_seed": 20261027,
+    "order_sha256": "8cdeea9765f99945870b140564dfd24fa8319d887e405712ec915a178f04c7c9"
+  }
+}

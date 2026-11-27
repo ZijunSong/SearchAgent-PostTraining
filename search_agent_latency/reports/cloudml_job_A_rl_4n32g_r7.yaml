@@ -1,0 +1,61 @@
+jobName: yewu-exp-searchagent-A-rl-4n32g-20261103-r7
+description: A-rl-4n32g-r7（r6=xuzkg retry15 诊断：五关已过——overrides 62 条/validate/Ray/vLLM
+  引擎拉起含 FlashInfer AR（custom AR 修复实锤）/AgentLoop；仅剩 RewardLoopWorker 崩=stale resolved
+  yaml 的 reward path 是绝对 file 路径，spec_from_file_location 不注册 sys.modules→spawn 子进程
+  dataclass _is_type 查 None 崩。修=hydra_overrides 运行时强制纠偏 reward.custom_reward_function.path=pkg://（import_module
+  注册 sys.modules，284 绿+语义复核）。r7 重提全链直达首个 iter。
+accessType: PRIVATE
+imageConfig:
+  imageUrl: micr.cloud.mioffice.cn/songzijun/songzijun-cto:3050749-songzijun-cto
+  imageCommand: bash /mnt/songzijun/SearchAgent-PostTraining/search_agent_latency/scripts/cluster/cloudml_entry_A.sh
+modelUri: ''
+juiceFsMountConfigs:
+- volume: songzijun
+  juiceFsCluster: bj9-cloudml
+  subPath: /
+  mountPath: /mnt/songzijun
+  readOnly: false
+envConfigs:
+- key: OUT
+  value: /mnt/songzijun/outputs/searchagent-latency-A-seed1
+- key: SAL_EXPERIMENT
+  value: A
+- key: PYTHONUNBUFFERED
+  value: '1'
+- key: SAL_STAGES
+  value: rl
+- key: SAL_NNODES
+  value: '4'
+queueId: '2334'
+priority: 8
+preemptible: false
+framework: pytorch
+resourceConfigs:
+- nodeRole: worker
+  nodeNumber: 4
+  perNodeResourceSpec:
+    resourcePriority: GUARANTEED_PUBLIC
+    resourceName: cloudml.ng1gm402-8-8.20-224
+    resourceNumber: 8
+  elastic: false
+  preemptible: false
+enableTensorboard: false
+enableMetrics: false
+retryConfig:
+  enableRetry: true
+  maxRetryTimes: 20
+  policySets:
+  - JobFailed
+rdma: true
+diagOptions:
+- name: HangDetection
+  enable: false
+alertConfig:
+  enableAlert: true
+  alertItems:
+  - alertConditions:
+    - FAILED
+    alertLevel: P2
+    alertReceivers:
+      persons:
+      - songzijun

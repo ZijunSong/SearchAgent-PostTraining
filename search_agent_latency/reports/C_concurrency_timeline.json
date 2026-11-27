@@ -1,0 +1,24 @@
+{
+  "probe": "two_calls_controlled_delay",
+  "batch_wall_ms": 403.334689,
+  "timeline": [
+    {
+      "call": "slow",
+      "start_ns": 29635438355545478,
+      "end_ns": 29635438757378973,
+      "wall_ms": 401.833495,
+      "ok": true
+    },
+    {
+      "call": "fast",
+      "start_ns": 29635438355709911,
+      "end_ns": 29635438405848367,
+      "wall_ms": 50.138456,
+      "ok": true
+    }
+  ],
+  "overlap_ms": 50.138456,
+  "overlap_verified": true,
+  "order_stable": true,
+  "executed_atomic_calls": 2
+}

@@ -1,0 +1,60 @@
+jobName: yewu-exp-searchagent-A-rl-4n32g-20261104-r8
+description: A-rl-4n32g-r8（r7 at1 已跑通 200/200 iter 证明全链可用：reward 0→0.052、37-39s/iter；但
+  save_freq=-1 全程零 ckpt+收尾 val DataLoader killed→权重丢失。修=hydra_overrides 运行时强制 trainer.save_freq=50（50/100/150/200
+  落盘，末步 is_last_step 强制）。at16 起工具链全通（num_turns 8-9、response 1562 tok、step1 score 0.108），行为分布健康。retry
+  20。
+accessType: PRIVATE
+imageConfig:
+  imageUrl: micr.cloud.mioffice.cn/songzijun/songzijun-cto:3050749-songzijun-cto
+  imageCommand: bash /mnt/songzijun/SearchAgent-PostTraining/search_agent_latency/scripts/cluster/cloudml_entry_A.sh
+modelUri: ''
+juiceFsMountConfigs:
+- volume: songzijun
+  juiceFsCluster: bj9-cloudml
+  subPath: /
+  mountPath: /mnt/songzijun
+  readOnly: false
+envConfigs:
+- key: OUT
+  value: /mnt/songzijun/outputs/searchagent-latency-A-seed1
+- key: SAL_EXPERIMENT
+  value: A
+- key: PYTHONUNBUFFERED
+  value: '1'
+- key: SAL_STAGES
+  value: rl
+- key: SAL_NNODES
+  value: '4'
+queueId: '2334'
+priority: 8
+preemptible: false
+framework: pytorch
+resourceConfigs:
+- nodeRole: worker
+  nodeNumber: 4
+  perNodeResourceSpec:
+    resourcePriority: GUARANTEED_PUBLIC
+    resourceName: cloudml.ng1gm402-8-8.20-224
+    resourceNumber: 8
+  elastic: false
+  preemptible: false
+enableTensorboard: false
+enableMetrics: false
+retryConfig:
+  enableRetry: true
+  maxRetryTimes: 20
+  policySets:
+  - JobFailed
+rdma: true
+diagOptions:
+- name: HangDetection
+  enable: false
+alertConfig:
+  enableAlert: true
+  alertItems:
+  - alertConditions:
+    - FAILED
+    alertLevel: P2
+    alertReceivers:
+      persons:
+      - songzijun

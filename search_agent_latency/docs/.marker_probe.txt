@@ -1,0 +1,3 @@
+probe: before
+x = "".join(["a"])
+probe: after

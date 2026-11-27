@@ -1,0 +1,21 @@
+{
+  "protocol_revision": "v1",
+  "arm": "joint",
+  "seed": 42,
+  "outer_iteration": 0,
+  "s1_behavior_version": "s1-0",
+  "s2_behavior_version": "s2-0",
+  "initial_pair_manifest": "manifests/init_pair.json",
+  "resolved_config": "resolved.yaml",
+  "budget_ledger": "budget.jsonl",
+  "rng_state_dir": "rng",
+  "data_cursor": {},
+  "checkpoint_status": "committed",
+  "s1_checkpoint": {
+    "source": "initial_reference_only"
+  },
+  "s2_checkpoint": {
+    "source": "initial_reference_only"
+  },
+  "pair_dir": "reports/smoke/smoke_checkpoints/pair_000000"
+}

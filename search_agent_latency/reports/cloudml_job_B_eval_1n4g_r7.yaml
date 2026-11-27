@@ -1,0 +1,44 @@
+jobName: yewu-exp-searchagent-B-eval-1n4g-20261106-r7
+description: B-eval-r7（r6=a8fta 06:24 被平台低利用率终止：quality 面板并发 1、sft 每题 T_E2E 8s 里 GPU
+  忙 1-2s。r7 修=①已完成 split 跳过（summary status=OK 检测）②quality 面板并发 1→8 提利用率（greedy 不变）③keepalive
+  已在 entry。将重跑 sft_hotpot(2318/7405 断点丢)/sft_musique/rl 四 split。
+accessType: PRIVATE
+imageConfig:
+  imageUrl: micr.cloud.mioffice.cn/songzijun/songzijun-cto:3050749-songzijun-cto
+  imageCommand: bash /mnt/songzijun/SearchAgent-PostTraining/search_agent_latency/scripts/cluster/cloudml_entry_B_eval.sh
+juiceFsMountConfigs:
+- volume: songzijun
+  juiceFsCluster: bj9-cloudml
+  subPath: /
+  mountPath: /mnt/songzijun
+  readOnly: false
+envConfigs:
+- key: PYTHONUNBUFFERED
+  value: '1'
+queueId: '2334'
+priority: 5
+preemptible: false
+framework: pytorch
+resourceConfigs:
+- nodeRole: worker
+  nodeNumber: 1
+  perNodeResourceSpec:
+    resourcePriority: GUARANTEED_PUBLIC
+    resourceName: cloudml.ng1gm402-8-8.20-224
+    resourceNumber: 8
+retryConfig:
+  enableRetry: true
+  maxRetryTimes: 10
+  policySets:
+  - JobFailed
+enableTensorboard: false
+enableMetrics: false
+alertConfig:
+  enableAlert: true
+  alertItems:
+  - alertConditions:
+    - FAILED
+    alertLevel: P2
+    alertReceivers:
+      persons:
+      - songzijun

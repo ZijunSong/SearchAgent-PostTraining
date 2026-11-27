@@ -1,0 +1,8 @@
+# First main experiment scale (spec §3.1): SearchJev-0.8B S1 + Qwen3.5-9B S2.
+models:
+  s1:
+    init_path: checkpoints/init/s1_0        # merged SearchJev-0.8B + fresh RL LoRA
+    label_space_path: checkpoints/init/s1_0/label_space.json
+    calibration_path: checkpoints/init/s1_0/calibration.json
+  s2:
+    init_path: checkpoints/init/s2_0        # fixed Qwen3.5-9B + fresh RL LoRA

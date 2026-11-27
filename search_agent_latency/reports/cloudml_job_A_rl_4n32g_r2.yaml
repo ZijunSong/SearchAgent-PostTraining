@@ -1,0 +1,61 @@
+jobName: yewu-exp-searchagent-A-rl-4n32g-20261103-r2
+description: A-rl-4n32g-r2（r1=nfucb 根因已修：attempt0 唯一到 RL stage（Ray 4n32g ready+schedule
+  12800 行加载），死于 hydra override——ppo_trainer struct 模式拒 data.apply_chat_template_kwargs.enable_thinking=false（legacy_data.yaml
+  空 dict 无子键），hydra 自报要用 +append 语法；attempt1-9=gang 混旧驱动 worker （570<580）FATAL 走 stderr
+  烧光重试。修 verl_adapter.hydra_overrides：RL 段该键改 +key=value。单测+专项 10 passed。SFT r9 权重
+  export_sft 完好。
+accessType: PRIVATE
+imageConfig:
+  imageUrl: micr.cloud.mioffice.cn/songzijun/songzijun-cto:3050749-songzijun-cto
+  imageCommand: bash /mnt/songzijun/SearchAgent-PostTraining/search_agent_latency/scripts/cluster/cloudml_entry_A.sh
+modelUri: ''
+juiceFsMountConfigs:
+- volume: songzijun
+  juiceFsCluster: bj9-cloudml
+  subPath: /
+  mountPath: /mnt/songzijun
+  readOnly: false
+envConfigs:
+- key: OUT
+  value: /mnt/songzijun/outputs/searchagent-latency-A-seed1
+- key: SAL_EXPERIMENT
+  value: A
+- key: PYTHONUNBUFFERED
+  value: '1'
+- key: SAL_STAGES
+  value: rl
+- key: SAL_NNODES
+  value: '4'
+queueId: '2334'
+priority: 5
+preemptible: false
+framework: pytorch
+resourceConfigs:
+- nodeRole: worker
+  nodeNumber: 4
+  perNodeResourceSpec:
+    resourcePriority: GUARANTEED_PUBLIC
+    resourceName: cloudml.ng1gm402-8-8.20-224
+    resourceNumber: 8
+  elastic: false
+  preemptible: false
+enableTensorboard: false
+enableMetrics: false
+retryConfig:
+  enableRetry: true
+  maxRetryTimes: 10
+  policySets:
+  - JobFailed
+rdma: true
+diagOptions:
+- name: HangDetection
+  enable: false
+alertConfig:
+  enableAlert: true
+  alertItems:
+  - alertConditions:
+    - FAILED
+    alertLevel: P2
+    alertReceivers:
+      persons:
+      - songzijun

@@ -1,0 +1,55 @@
+jobName: yewu-exp-dual-s1_only-4n32g-20261105-r8
+description: r8（r6/r7 双灭根因=NODE_RANK 默认 0：CloudML 4 节点 job 每 pod 都当 node0，4 份训练同时写同一 OUT 混写互踩（87 行 iterations=多 worker 混写实证，worker-1 也在跑训练 iter13 才死）。修=NODE_RANK 缺失即 FATAL（SAL entry 同款 guard）+train.py 加 checkpoint resume（attempt 重启从最后 committed pair 续，stub 验证版本连续）。修复链累计 14 处。
+accessType: PRIVATE
+imageConfig:
+  imageUrl: micr.cloud.mioffice.cn/songzijun/songzijun-cto:3050749-songzijun-cto
+  imageCommand: bash /mnt/songzijun/SearchAgent-PostTraining/experiments/dual_search_joint/scripts/cluster/cloudml_entry_dual_train.sh
+modelUri: ''
+juiceFsMountConfigs:
+- volume: songzijun
+  juiceFsCluster: bj9-cloudml
+  subPath: /
+  mountPath: /mnt/songzijun
+  readOnly: false
+envConfigs:
+- key: OUT
+  value: /mnt/songzijun/outputs/dual_s1_only_4n32g_20261105_r8
+- key: SAL_ARM
+  value: s1_only
+- key: TRAIN_ITERS
+  value: '32'
+- key: PYTHONUNBUFFERED
+  value: '1'
+queueId: '2334'
+priority: 5
+preemptible: false
+framework: pytorch
+resourceConfigs:
+- nodeRole: worker
+  nodeNumber: 4
+  perNodeResourceSpec:
+    resourcePriority: GUARANTEED_PUBLIC
+    resourceName: cloudml.ng1gm402-8-8.20-224
+    resourceNumber: 8
+  elastic: false
+  preemptible: false
+enableTensorboard: false
+enableMetrics: false
+retryConfig:
+  enableRetry: true
+  maxRetryTimes: 5
+  policySets:
+  - JobFailed
+rdma: false
+diagOptions:
+- name: HangDetection
+  enable: false
+alertConfig:
+  enableAlert: true
+  alertItems:
+  - alertConditions:
+    - FAILED
+    alertLevel: P2
+    alertReceivers:
+      persons:
+      - songzijun

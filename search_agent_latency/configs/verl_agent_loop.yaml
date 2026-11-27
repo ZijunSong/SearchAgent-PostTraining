@@ -1,0 +1,4 @@
+# verl AgentLoop 注册清单（actor_rollout_ref.rollout.agent.agent_loop_config_path）
+# 每项 name -> default_agent_loop 可引用；_target_ 为本工程 SearchAgentLoop（子类化上游 ToolAgentLoop）。
+- name: search_agent
+  _target_: search_agent_latency.agent.loop.SearchAgentLoop

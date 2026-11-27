@@ -1,0 +1,46 @@
+jobName: yewu-exp-searchagent-A-sft-rl-4n32g-20261028-r5
+description: 'A-r5 (retry of q9ig2). r4 已验 verl 环境全绿（torch2.13+cu130/vllm0.32/CUDA ok，SDPA）。修：①TEACH_PY 改绝对路径（PATH 前插 verl 环境后裸 python3 解析到 verl 缺 bm25s，检索服务起不来）②flash-attn 轮子改 zipfile CRC 校验（110MB 半截子混过尺寸检查）③verl 环境补装轻依赖兜底。教师仍走 Qwen3.8-27B-FP8 服务。流水线：教师 rollout->select-sft 8192->SFT 128up->GRPO 200it->导出评测。输出 /mnt/songzijun/outputs/searchagent-latency-A-seed1'
+accessType: PRIVATE
+imageConfig:
+  imageUrl: micr.cloud.mioffice.cn/songzijun/songzijun-cto:3050749-songzijun-cto
+  imageCommand: bash /mnt/songzijun/SearchAgent-PostTraining/search_agent_latency/scripts/cluster/cloudml_entry_A.sh
+juiceFsMountConfigs:
+  - volume: songzijun
+    juiceFsCluster: bj9-cloudml
+    subPath: /
+    mountPath: /mnt/songzijun
+    readOnly: false
+envConfigs:
+  - key: OUT
+    value: /mnt/songzijun/outputs/searchagent-latency-A-seed1
+  - key: PYTHONUNBUFFERED
+    value: "1"
+  - key: SAL_TEACHER_ENDPOINTS
+    value: http://s-20260730150312-cjf4o.kscn-hd-cloudml.xiaomi.srv
+  - key: SAL_TEACHER_MODEL_NAME
+    value: Qwen3.8-27B-FP8
+  - key: SAL_TEACHER_REVISION
+    value: 'cloudml-service:s-20260730150312-cjf4o-mliar@Qwen3.8-27B-FP8'
+queueId: "2334"
+priority: 8
+framework: pytorch
+resourceConfigs:
+  - nodeRole: worker
+    nodeNumber: 4
+    perNodeResourceSpec:
+      resourcePriority: GUARANTEED_PUBLIC
+      resourceName: cloudml.ng1gm402-8-8.20-224
+      resourceNumber: 8
+    elastic: false
+    preemptible: false
+rdma: true
+enableTensorboard: false
+enableMetrics: false
+retryConfig:
+  enableRetry: false
+  maxRetryTimes: 1
+  policySets:
+    - JobFailed
+diagOptions:
+  - name: HangDetection
+    enable: false

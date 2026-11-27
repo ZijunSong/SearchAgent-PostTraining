@@ -1,0 +1,172 @@
+# 公共契约配置（00 §1/§5/§6/§7）。四组 A/B/C/D 共享，实验差异只允许写在 configs/experiments/*.yaml
+# 本文件是工程配置，不是 verl 原生配置；verl 字段由 src/search_agent_latency/training/verl_adapter.py 映射。
+
+project:
+  name: search_agent_latency
+  experiment_version: "v1-20261027"
+  contract_doc: "instruction_markdown_files/00_工程契约_依赖模型数据与集群准备.md"
+
+paths:
+  # 相对路径以工程根为准；任何脚本不得要求用户改 Python 源码里的路径
+  artifacts: artifacts            # 大文件根（不入 git）
+  manifests: manifests
+  locks: locks
+  reports: reports
+
+assets:
+  model_repo: "Qwen/Qwen3.8-27B"
+  model_revision: null            # sal assets resolve 后写入 locks/assets.json
+  model_dtype: bfloat16
+  thinking: false                 # 全程 enable_thinking=false
+  # 本地已有权重（优先使用，避免 54GB 重复下载）；download 会逐文件校验并登记哈希
+  model_local_dir: /mnt/songzijun/models/Qwen3.8-27B
+  model_target_dir: artifacts/assets/models/Qwen3.8-27B
+  datasets:
+    hotpot_repo: "hotpotqa/hotpot_qa"
+    hotpot_config: distractor
+    hotpot_revision: null         # resolve 时固定
+    musique_official_url: "https://github.com/stonybrooknlp/musique"   # download_data.sh + 发布包
+    musique_mirror_repo: "dgslibisey/MuSiQue"
+    musique_mirror_file: "musique_ans_v1.0_dev.jsonl"
+    musique_revision: null
+  tokenizer_files: [tokenizer.json, tokenizer_config.json, vocab.json, merges.txt, chat_template.jinja]
+
+data:
+  corpus_name: hotpot_musique_pooled_v1
+  split_seed: 20261027
+  sft_candidates: 24576
+  sft_selected: 8192
+  rl_train: 32768
+  dev_quality: 1024
+  dev_latency: 256
+  smoke_train: 32
+  query_schedule_iterations: 200
+  query_schedule_prompts_per_iter: 64
+  rollouts_per_prompt: 4
+  sft_epochs: 2
+  sft_global_batch_size: 128
+  teacher:
+    temperature: 0.7
+    top_p: 0.8
+    top_k: 20
+    max_trajectories_per_query: 4
+    selection: first_qualifying     # 按锁定顺序取第一条合格示范
+
+retrieval:
+  top_k: 5                          # 固定，运行时校验必须为 5
+  preview_max_tokens: 128           # search 短原文摘要（预览，不计完整句证据）
+  bm25:
+    method: bm25s
+    k1: 1.5
+    b: 0.75
+  server:
+    host: "0.0.0.0"
+    port: 8787
+    workers_per_node: 1
+    threadpool_size: 32
+    tool_timeout_s: 10.0
+    max_inflight_tools: 16            # 跨 episode 公共在飞工具限额（02 §3.2，A/B/C/D 同一总限额）
+
+protocol:
+  tools: [search, read]
+  read_window_max_tokens: 1024      # 原文窗口（模型 tokenizer tokens；元数据另计）
+  tool_response_max_tokens: 2048    # 单次工具序列化响应上限（含元数据）
+  final_json_schema: "answer+citations"
+  offset_unit: unicode_codepoint
+
+budget:                               # 00 §6.2 全组统一
+  max_atomic_calls: 12
+  max_assistant_turns: 13             # 含最终回答
+  max_new_tokens_per_turn: 512
+  max_generated_tokens_per_episode: 4096
+  max_context_tokens: 16384
+  max_prompt_tokens: 2048
+  max_rollout_tokens: 14336           # 工具观察等拼接部分
+  final_reserve_tokens: 512
+  tool_timeout_s: 10.0
+  episode_deadline_s: 180.0
+
+training:
+  init_model: assets.model            # 初始 Qwen3.8-27B（四组共同）
+  precision: bfloat16
+  update: full_language_model         # 全量 LM 参数；显式冻结视觉塔/视觉投影
+  freeze_modules_prefixes: [visual, model.visual, model.language_model.visual]
+  freeze_mtp: true
+  speculative_decoding: false
+  sft:
+    unique_queries: 8192
+    epochs: 2
+    global_batch_size: 128
+    lr: 5.0e-6
+    warmup_ratio: 0.03
+    weight_decay: 0.01
+    max_grad_norm: 1.0
+    loss: sequence_mean_assistant_token_mean
+    micro_batch_size_per_gpu: 1
+    pad_mode: no_padding
+    use_remove_padding: false
+    gradient_checkpointing: true
+    save_steps: [32, 64, 96, 128]
+  rl:
+    algorithm: grpo
+    iterations: 200
+    prompt_batch_size: 64
+    samples_per_prompt: 4
+    ppo_epochs: 1
+    ppo_mini_batch_size: 64           # prompt-equivalents；verl_adapter 核对是否乘 n
+    lr: 1.0e-6
+    kl_coef: 0.01
+    kl_loss_type: low_var_kl
+    use_kl_in_reward: false
+    entropy_coef: 0.0
+    temperature: 1.0
+    top_p: 1.0
+    top_k: -1
+    repetition_penalty: 1.0
+    presence_penalty: 0.0
+    latency_reward_coef: 0.0
+    filter_groups: false
+    clip_ratio: 0.2
+    loss_agg_mode: seq-mean-token-mean
+    rollout_correction:
+      rollout_is: token
+      rollout_is_threshold: 2.0
+      rollout_rs: null
+      bypass_mode: false
+    save_every: 25
+  reward:
+    name: rq_quality
+    answer_weight: 0.6
+    support_weight: 0.4
+    support_precision_min: 0.8
+    require_support_recall: true
+    require_visible_citations: true
+
+cluster:
+  nodes: 4
+  gpus_per_node: 8
+  train_backend: fsdp2
+  fsdp_shard_size: 32
+  sequence_parallel_size: 1
+  rollout_backend: vllm
+  rollout_tensor_parallel_size: 4    # 预期 8 个 rollout replicas（32/4）
+  ray:
+    num_cpus_per_node: null          # preflight 时按实际 CPU 填写
+    temp_dir: null
+  retrieval_reserved_cpus: 16
+
+evaluation:
+  quality:
+    datasets: [hotpot_eval, musique_eval]
+    temperature: 0.0
+  latency:
+    profiles: [latency_single, latency_load8]
+    hotpot_ids: 512
+    musique_ids: 256
+    repeats: 3
+    model_order_rotations: [A_B_C_D, C_D_A_B, D_C_B_A]
+  statistics:
+    bootstrap_resamples: 10000
+    bootstrap_seed: 20261027
+    family_wise_alpha: 0.05
+    noninferiority_margin_pp: 1.0

@@ -1,0 +1,22 @@
+# Slurm 4 节点 × 8 GPU launcher profile（默认 4×8）
+profile: slurm_4x8
+launcher: slurm
+nodes: 4
+gpus_per_node: 8
+srun:
+  ntasks_per_node: 1
+  gpus_per_node: 8
+  # 每节点为数据加载/检索预留 CPU（preflight 时按实际核数校验）
+  cpus_per_task: null
+sbatch:
+  time: null
+  partition: null
+  account: null
+shared_env:
+  # 由 cluster configure 填写真实值；禁止写入 YOUR_IP/node0 等占位符
+  SAL_MASTER_ADDR: null
+  SAL_MASTER_PORT: null
+  SAL_ARTIFACTS_ROOT: null
+retrieval_service:
+  bind_all_nodes: true
+  ports: [8787]

@@ -1,0 +1,56 @@
+jobName: yewu-exp-dual-a1-s1-trained-eval-1n8g-20261126-r1
+description: 'A1(s1_only) 1-epoch 训练产物正式评测（heldout 2000 题：hotpot 1000 + musique
+  1000，greedy/argmax，SAL BM25 冻结检索）。训练=jaesn r18 iter1262（用户 1-epoch 截停，
+  pair_001250 committed，reward 前10 0.652→后10 0.753 +10.2pp）。S1=adapter merge 进
+  s1_0_merged 底座（calibration/label_space 还原修复后首用），S2=冻结 Qwen3.5-9B。
+  对照锚点=A0 frozen 0.1810/0.2464（hotpot 0.2730/0.3478, musique 0.0890/0.1450）。
+  §16.3 关键比较：A1−A0 = S1 RL 增益。'
+accessType: PRIVATE
+imageConfig:
+  imageUrl: micr.cloud.mioffice.cn/songzijun/songzijun-cto:3050749-songzijun-cto
+  imageCommand: bash /mnt/songzijun/SearchAgent-PostTraining/experiments/dual_search_joint/scripts/cluster/cloudml_entry_dual_eval_trained.sh
+modelUri: ''
+juiceFsMountConfigs:
+- volume: songzijun
+  juiceFsCluster: bj9-cloudml
+  subPath: /
+  mountPath: /mnt/songzijun
+  readOnly: false
+envConfigs:
+- key: OUT
+  value: /mnt/songzijun/outputs/dual_s1_only_trained_eval_20261126_r1
+- key: EVAL_ARM
+  value: s1_only
+- key: TRAINED_S1_ADAPTER
+  value: /mnt/songzijun/outputs/dual_s1_only_2n16g_20261120_r18/runs/s1_only/seed42/checkpoints/s1_iter_001250
+queueId: '2334'
+priority: 5
+preemptible: false
+framework: pytorch
+resourceConfigs:
+- nodeRole: worker
+  nodeNumber: 1
+  perNodeResourceSpec:
+    resourcePriority: GUARANTEED_PUBLIC
+    resourceName: cloudml.ng1gm402-8-8.20-224
+    resourceNumber: 8
+  elastic: false
+  preemptible: false
+enableTensorboard: false
+enableMetrics: false
+retryConfig:
+  enableRetry: false
+  maxRetryTimes: 0
+  policySets: []
+rdma: false
+alertConfig:
+  enableAlert: true
+  alertItems:
+  - alertConditions:
+    - FAILED
+    alertLevel: P2
+    alertReceivers:
+      persons:
+      - songzijun
+tags:
+- MemQA-General-V5

@@ -1,0 +1,53 @@
+jobName: yewu-exp-dual-joint-1n8g-20261126-smoke
+description: 场景标签:MemQA-General-V5 | 项目:MiSearchAgent S1/S2五路对照实验 | 实验目的:A4(joint)开训前烟测——r22b新entry(vLLM DP=4/device出config)与joint双trainer路径均未真机验证，TRAIN_ITERS=2+CKPT_EVERY=1端到端验证烟测门→S1/S2双更新→双adapter pair checkpoint | 预估运行时长:1.5小时 | 预期产出:pair_000001/000002+iterations.jsonl 2行+reward正常 | 停止条件:pair_000002 committed且reward>0.2即人工停止（不等DONE门，避免PARTIAL误报FAILED）
+accessType: PUBLIC
+tags:
+    - MemQA-General-V5
+imageConfig:
+    imageUrl: micr.cloud.mioffice.cn/songzijun/songzijun-cto:3050749-songzijun-cto
+    imageCommand: bash /mnt/songzijun/SearchAgent-PostTraining/experiments/dual_search_joint/scripts/cluster/cloudml_entry_dual_train.sh
+modelUri: ""
+juiceFsMountConfigs:
+    - volume: songzijun
+      juiceFsCluster: bj9-cloudml
+      subPath: /
+      mountPath: /mnt/songzijun
+      readOnly: false
+envConfigs:
+    - key: OUT
+      value: /mnt/songzijun/outputs/dual_joint_1n8g_20261126_smoke
+    - key: SAL_ARM
+      value: joint
+    - key: TRAIN_ITERS
+      value: "2"
+    - key: CKPT_EVERY
+      value: "1"
+queueId: "2334"
+priority: 5
+preemptible: false
+framework: pytorch
+resourceConfigs:
+    - nodeRole: worker
+      nodeNumber: 1
+      perNodeResourceSpec:
+        resourcePriority: GUARANTEED_PUBLIC
+        resourceName: cloudml.ng1gm402-8-8.20-224
+        resourceNumber: 8
+      elastic: false
+      preemptible: false
+enableTensorboard: false
+enableMetrics: true
+retryConfig:
+    enableRetry: false
+    maxRetryTimes: 0
+    policySets: []
+rdma: false
+alertConfig:
+    enableAlert: true
+    alertItems:
+        - alertConditions:
+            - FAILED
+          alertLevel: P2
+          alertReceivers:
+            persons:
+                - songzijun

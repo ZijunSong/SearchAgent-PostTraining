@@ -1,0 +1,459 @@
+jobName: trim-harness1-qwen35-27b-trim-teacher-esp-50step-16gpu-2node-20261027
+description: 'TRIM OPD-teacher ablation esp: Qwen3.5-27B 2node16gpu torch_ddp_lora 50step. student=zero; teacher=esp exact coalition (TRIM_TEACHER_COMPONENTS env-gated patch, TEACHER_MASK_OK asserted). REWARD=final-answer-recall explicit. mb2 gpu-mem0.90 max-turns40 max-model-len8192. curate-clipping+4 DDP patches. world_size=16 audit.'
+accessType: PRIVATE
+tags:
+    - MemQA-General-V5
+imageConfig:
+    imageUrl: micr.cloud.mioffice.cn/songzijun/songzijun-cto:3050749-songzijun-cto
+    imageCommand: |-
+        #!/usr/bin/env bash
+        # Harness-1 BC+ TRIM OPD-teacher 联盟消融：Qwen3.5-27B torch_ddp_lora 2node16gpu
+        # 50step。student=zero（--component all 派生 student_mask=zero），teacher=四联盟
+        # 之一（env TRIM_TEACHER_COMPONENTS 精确 mask：所列 ON 其余 OFF），由
+        # TEACHER_KEY 映射：esp=subtractive_curation,importance_tagging,adaptive_rerank_instruction
+        # ccso=sentence_compress,content_dedup,evidence_graph
+        # rieve=auto_populate_first_search,chunk_neighbors / msc=verify_tool,token_budget_marker
+        # REWARD=final-answer recall ONLY（显式 --rl-reward final-answer-recall）。
+        #
+        # = entry_qwen35_27b_trim_all_recall_only_32gpu_4node_20261022.sh（27B all-trim
+        #   验证版）改 4 处：①teacher mask env-gated 精确联盟覆盖（role_masks.
+        #   teacher_mask_for_ids + four_cell_runtime.teacher_mask_for 源码补丁
+        #   [TRIM_TEACHER_COMPONENTS]，未设 env 行为不变）；②--train-steps 200→50；
+        #   ③rdzv-id/OUT/job 按 TEACHER_KEY 独立；④TEACHER_MASK_OK 断言（teacher=联盟
+        #   精确 + student=zero）。其余全同 all-trim：mb2 gpu-mem0.90 max-turns40
+        #   max-model-len8192 SCAPE_FORCE_LOCAL_HARMONY=1 tensorboard ON 4 DDP patches
+        #   + curate-clipping patch（必需，否则 step0 datum build 崩 x2j3u）。
+        #
+        # Multi-node（7nzzn/iowty 验证）：CloudML 只注 MASTER_ADDR+NODE_RANK，defensive
+        # unset + 显式 rendezvous。OUT 必须 4 pod 同路径（submit --env）。
+        # Qwen3.5-27B dense bf16：cp 51.75GB 到 /tmp 每节点（避 32 并发 JuiceFS 读 hang）。
+        set -euxo pipefail
+
+        export PYTHONUNBUFFERED=1
+        export CUDA_VISIBLE_DEVICES=0,1,2,3,4,5,6,7
+        export TRIM_GPU_KEEPALIVE=0
+        export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
+        export PYTHONPATH=/mnt/songzijun/Capability_Evolution/TRIM:/mnt/songzijun/Capability_Evolution/SCAPE-EasyOPD
+
+        # --- Multi-node distributed env guard ---
+        NODE_RANK="${NODE_RANK:-${PET_NODE_RANK:-${NODE_INDEX:-${NODE_NUMBER:-}}}}"
+        if [ -z "${NODE_RANK:-}" ]; then
+          echo "FATAL: NODE_RANK is not set. Each pod needs its own rank id (0..3)." >&2
+          exit 1
+        fi
+        if [ -z "${MASTER_ADDR:-}" ]; then
+          echo "FATAL: MASTER_ADDR is not set. CloudML custom_train multi-node must inject" \
+               "node0's IP as MASTER_ADDR. If this pod has no MASTER_ADDR, the job will" \
+               "fail to rendezvous. Aborting to avoid 4 independent single-node runs." >&2
+          exit 1
+        fi
+        : "${MASTER_PORT:=29500}"
+        export MASTER_ADDR NODE_RANK MASTER_PORT
+
+        # Strip any CloudML-injected torchrun-style rank env so run_train_multinode.py's
+        # under_torchrun() returns False and main() self-launches torchrun via
+        # _exec_torchrun. This makes the 4-node rendezvous deterministic.
+        unset RANK WORLD_SIZE LOCAL_RANK LOCAL_WORLD_SIZE GROUP_RANK ROLE_RANK \
+              GROUP_WORLD_SIZE TORCHELASTIC_RUN_ID TORCHELASTIC_RESTART_COUNT \
+              TORCHELASTIC_MAX_RESTARTS TORCHELASTIC_USE_AGENT_STORE \
+              PET_MASTER_ADDR PET_MASTER_PORT PET_NNODES PET_NPROC_PER_NODE PET_NODE_RANK
+
+        echo "MULTINODE_ENV master_addr=${MASTER_ADDR} node_rank=${NODE_RANK} master_port=${MASTER_PORT} host=$(hostname)"
+
+        # --- Shared OUT（4 pod 必须同路径；submit --env 注入。TENSORBOARD_LOG_PATH 平台自注）---
+        if [ -z "${OUT:-}" ]; then
+          echo "FATAL: OUT is not set. Multi-node requires a shared --out path injected via --env OUT=... (identical on every pod). Aborting." >&2
+          exit 1
+        fi
+        export OUT
+        echo "MULTINODE_OUT out=${OUT} host=$(hostname) node_rank=${NODE_RANK}"
+
+        # --- OPD teacher 联盟（TEACHER_KEY 由 submit --env 注入；亦可直接传 TRIM_TEACHER_COMPONENTS）---
+        : "${TEACHER_KEY:=esp}"
+        if [ -z "${TRIM_TEACHER_COMPONENTS:-}" ]; then
+          case "${TEACHER_KEY}" in
+            esp)   TRIM_TEACHER_COMPONENTS="subtractive_curation,importance_tagging,adaptive_rerank_instruction" ;;
+            ccso)  TRIM_TEACHER_COMPONENTS="sentence_compress,content_dedup,evidence_graph" ;;
+            rieve|trieve) TRIM_TEACHER_COMPONENTS="auto_populate_first_search,chunk_neighbors" ;;
+            msc)   TRIM_TEACHER_COMPONENTS="verify_tool,token_budget_marker" ;;
+            *) echo "FATAL: TEACHER_KEY=${TEACHER_KEY} (want esp|ccso|trieve|msc)" >&2; exit 1 ;;
+          esac
+        fi
+        export TEACHER_KEY TRIM_TEACHER_COMPONENTS
+        echo "TEACHER_COMPONENTS key=${TEACHER_KEY} components=${TRIM_TEACHER_COMPONENTS} student=zero"
+
+        # 占位 key 防 pyserini openai.OpenAI() import 报错（trim/RL 只用 local BM25）。
+        export OPENAI_API_KEY="${OPENAI_API_KEY:-**-****-***********-***-*-****-***}"
+        export SCAPE_LOCAL_OPENAI_EMBEDDINGS=1
+        export SCAPE_FORCE_LOCAL_HARMONY=1
+        export SCAPE_CHROMA_PATH=/tmp/empty_chroma
+        mkdir -p "$SCAPE_CHROMA_PATH"
+
+        # tiktoken bundle: harness import chain (openai_harmony) still needs o200k_base.
+        python3 -c "import zipfile; zipfile.ZipFile('/mnt/songzijun/tiktoken-bundle.zip').extractall('/tmp')"
+        test -f /tmp/tiktoken-bundle/share/tiktoken/o200k_base.tiktoken
+        test -f /tmp/tiktoken-bundle/share/tiktoken/cl100k_base.tiktoken
+        export TIKTOKEN_ENCODINGS_BASE=/tmp/tiktoken-bundle/share/tiktoken
+        export TIKTOKEN_RS_CACHE_DIR=/tmp/tiktoken-bundle/tiktoken_rs_cache
+        export TIKTOKEN_CACHE_DIR=/tmp/tiktoken-bundle/tiktoken_cache
+
+        # --- Presence checks on the mounted JuiceFS tree ---
+        nvidia-smi -L
+        test -f /mnt/songzijun/Capability_Evolution/TRIM/scripts/run_train_multinode.py
+        test -f /mnt/songzijun/Capability_Evolution/TRIM/scripts/run_train.py
+        test -f /mnt/songzijun/models/Qwen3.5-27B/config.json
+        test -f /mnt/songzijun/models/Qwen3.5-27B/model.safetensors.index.json
+        test -f /mnt/songzijun/Capability_Evolution/TRIM/data/harness-1-rl-data/manifest.json
+        test -f /mnt/songzijun/Capability_Evolution/TRIM/data/harness-1-sec-corpus/manifest.json
+
+        # --- JVM discovery for Pyserini/Lucene (local BM25 retrieval) ---
+        JVM_PATH=$(find /usr /opt -type f -name libjvm.so 2>/dev/null | head -1 || true)
+        if [ -z "${JVM_PATH}" ]; then
+          apt-get update
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends openjdk-21-jre-headless
+          JVM_PATH=$(find /usr /opt -type f -name libjvm.so 2>/dev/null | head -1 || true)
+        fi
+        test -n "${JVM_PATH}"
+        test -f "${JVM_PATH}"
+        ldd "${JVM_PATH}"
+        export JVM_PATH
+        export JAVA_HOME=$(dirname "$(dirname "$(dirname "${JVM_PATH}")")")
+        export LD_LIBRARY_PATH=$(dirname "${JVM_PATH}"):${LD_LIBRARY_PATH:-}
+
+        # --- Install four-pack + harness import chain deps + tensorboard (internal PyPI) ---
+        python3 -m pip install --no-cache-dir --ignore-installed --upgrade-strategy only-if-needed \
+          "torch==2.10.0" "transformers==5.17.0" "accelerate==1.13.0" "datasets==4.8.4" \
+          "hydra-core==1.3.2" "omegaconf==2.3.0" "vllm==0.19.1" peft structlog chromadb \
+          tqdm regex sympy latex2sympy2 word2number sentencepiece "pyserini==2.0.0" openai tenacity anthropic \
+          tensorboard
+
+        # --- ANSERINI_CLASSPATH for PyJNI/Lucene ---
+        PYSERINI_ROOT=$(python3 -c 'import pathlib, pyserini; print(pathlib.Path(pyserini.__file__).resolve().parent)')
+        export ANSERINI_CLASSPATH=$(find "$PYSERINI_ROOT/resources/jars" -type f -name '*.jar' -print | paste -sd: -)
+        test -n "$ANSERINI_CLASSPATH"
+        export CLASSPATH="$ANSERINI_CLASSPATH"
+
+        # --- Preflight: 四件套/8GPU/JVM/导入链/Lucene/tb/reward/指标/Qwen3.5 arch/4 DDP+curate 补丁 ---
+        python3 - <<'PY'
+        import importlib.metadata
+        import json
+        import os
+        import socket
+        import torch
+        import transformers
+        import vllm
+        from jnius import autoclass
+        autoclass("java.lang.String")
+        versions = {
+            "torch": torch.__version__,
+            "vllm": vllm.__version__,
+            "transformers": transformers.__version__,
+            "pyserini": importlib.metadata.version("pyserini"),
+            "peft": importlib.metadata.version("peft"),
+            "structlog": importlib.metadata.version("structlog"),
+            "chromadb": importlib.metadata.version("chromadb"),
+            "gpu_count": torch.cuda.device_count(),
+            "JVM_PATH": os.environ["JVM_PATH"],
+            "JAVA_HOME": os.environ["JAVA_HOME"],
+            "TIKTOKEN_ENCODINGS_BASE": os.environ.get("TIKTOKEN_ENCODINGS_BASE"),
+            "o200k_base_present": os.path.isfile(
+                os.path.join(os.environ["TIKTOKEN_ENCODINGS_BASE"], "o200k_base.tiktoken")
+            ),
+            "java_ok": True,
+            "host": socket.gethostname(),
+            "master_addr": os.environ.get("MASTER_ADDR"),
+            "node_rank": os.environ.get("NODE_RANK"),
+            "rank_env": os.environ.get("RANK"),
+            "world_size_env": os.environ.get("WORLD_SIZE"),
+            "pet_nproc_per_node": os.environ.get("PET_NPROC_PER_NODE"),
+            "pet_node_rank": os.environ.get("PET_NODE_RANK"),
+            "tensorboard_log_path": os.environ.get("TENSORBOARD_LOG_PATH"),
+        }
+        print("PREFLIGHT", versions, flush=True)
+        assert versions["torch"].startswith("2.10.0"), f"torch={versions['torch']} != 2.10.0"
+        assert versions["vllm"] == "0.19.1", f"vllm={versions['vllm']} != 0.19.1"
+        assert versions["transformers"] == "5.17.0", f"transformers={versions['transformers']} != 5.17.0"
+        assert versions["pyserini"] == "2.0.0", f"pyserini={versions['pyserini']} != 2.0.0"
+        assert versions["gpu_count"] == 8, f"per-node gpu_count={versions['gpu_count']} != 8"
+        assert versions["o200k_base_present"]
+
+        # Tensorboard SummaryWriter probe. The platform injects $TENSORBOARD_LOG_PATH
+        # when --enable_tensorboard is set (submit script); the trainer writes event
+        # files there. If the tensorboard package is missing we do NOT hard-fail (the
+        # trainer's _make_tensorboard_writer degrades to None), but we warn loudly so
+        # the job owner knows tensorboard UI will be empty.
+        try:
+            from torch.utils.tensorboard import SummaryWriter  # noqa: F401
+            tb_ok = True
+        except Exception as exc:
+            tb_ok = False
+            print("TENSORBOARD_IMPORT_FAIL", {"error": str(exc)}, flush=True)
+        print("TENSORBOARD_PROBE", {"summary_writer_ok": tb_ok,
+                                    "log_path_env": versions["tensorboard_log_path"]}, flush=True)
+
+        # Qwen3.5-27B model probe: dense bf16 (NOT quantized). model_type qwen3_5,
+        # architectures Qwen3_5ForConditionalGeneration (multimodal-capable base, but
+        # training is text-only). No triton/Marlin/backend dance needed (dense bf16).
+        model_cfg_path = "/mnt/songzijun/models/Qwen3.5-27B/config.json"
+        with open(model_cfg_path, "r", encoding="utf-8") as fh:
+            model_cfg = json.load(fh)
+        qcfg = model_cfg.get("quantization_config") or {}
+        tc = model_cfg.get("text_config") or {}
+        print("MODEL_PROBE", {
+            "architectures": model_cfg.get("architectures"),
+            "model_type": model_cfg.get("model_type"),
+            "text_config.model_type": tc.get("model_type"),
+            "torch_dtype": model_cfg.get("torch_dtype") or tc.get("dtype"),
+            "quant_method": qcfg.get("quant_method", "none"),
+        }, flush=True)
+        assert model_cfg.get("architectures") == ["Qwen3_5ForConditionalGeneration"], \
+            f"unexpected architectures={model_cfg.get('architectures')}"
+        assert not qcfg.get("quant_method"), \
+            f"Qwen3.5-27B must be dense bf16, got quant_method={qcfg.get('quant_method')}"
+
+        # CRITICAL: probe vLLM ModelRegistry for Qwen3_5ForConditionalGeneration.
+        # vLLM 0.19.1 in this image is expected to already have Qwen3_5 registered
+        # (eval jobs fcanl/iytmg/bg3xs verified 2026-10-15). Training uses the same
+        # vllm_rollout_worker.py LLM() construction (per-rank TP=1) as eval, so vLLM
+        # model loading behaves identically. This probe is authoritative — if the arch
+        # is NOT registered, vLLM init will crash at step0 rollout and we fail fast here
+        # instead of wasting ~20min of 32-GPU rollout time.
+        arch = "Qwen3_5ForConditionalGeneration"
+        try:
+            from vllm.model_executor.models.registry import ModelRegistry
+            supported = set(ModelRegistry.get_supported_archs())
+            if arch in supported:
+                print("ARCH_OK", {"arch": arch, "registered": True}, flush=True)
+            else:
+                qwen_archs = sorted(a for a in supported if "Qwen" in a)
+                print("ARCH_NOT_SUPPORTED", {"arch": arch, "qwen3_family_registered": qwen_archs[:15]}, flush=True)
+                raise SystemExit(f"vLLM 0.19.1 does NOT have {arch} registered; training cannot load Qwen3.5-27B")
+        except SystemExit:
+            raise
+        except Exception as exc:
+            print("ARCH_PROBE_ERROR", {"arch": arch, "error": str(exc)}, flush=True)
+            raise
+
+        # HF arch 探测（72rhl 教训：tf 需注册 qwen3_5 否则 step0 actor init KeyError）。
+        from transformers import AutoConfig
+        hf_cfg = AutoConfig.from_pretrained("/mnt/songzijun/models/Qwen3.5-27B", trust_remote_code=True)
+        from transformers.models.auto.modeling_auto import MODEL_FOR_CAUSAL_LM_MAPPING
+        _ok = hf_cfg.__class__ in MODEL_FOR_CAUSAL_LM_MAPPING
+        if not _ok and getattr(hf_cfg, "text_config", None) is not None:
+            _ok = hf_cfg.text_config.__class__ in MODEL_FOR_CAUSAL_LM_MAPPING
+        assert _ok, f"{hf_cfg.__class__.__name__} not in MODEL_FOR_CAUSAL_LM_MAPPING"
+        print("HF_ARCH_OK", {"config": hf_cfg.__class__.__name__}, flush=True)
+        from pyserini.search.lucene import LuceneSearcher
+        s = LuceneSearcher("/mnt/songzijun/Capability_Evolution/TRIM/data/harness-1-sec-corpus/indexes/bm25")
+        n_docs = s.num_docs if not callable(s.num_docs) else s.num_docs()
+        print("LUCENE_OK", {"num_docs": n_docs}, flush=True)
+        assert n_docs > 0
+        # torch_ddp_lora 必须走 plain ddp wrap（非 FSDP2 sharded）。
+        from trim.integrations.verl.trainer_adapter import _actor_wrap
+        assert _actor_wrap("torch_ddp_lora") == "ddp"
+        print("DDP_LORA_WRAP_OK", {"wrap": _actor_wrap("torch_ddp_lora")}, flush=True)
+
+        # Verify the code-tree patches are in place (so we don't silently regress).
+        import pathlib, re
+        ta = pathlib.Path("/mnt/songzijun/Capability_Evolution/TRIM/trim/integrations/verl/trainer_adapter.py").read_text()
+        assert "startup_timeout_s=3600.0" in ta, "startup_timeout_s=3600 patch missing"
+        assert re.search(r"train_rows,\s*eval_rows,\s*pool_meta,\s*_?frozen_points\s*=\s*resolve_queries", ta), "4-tuple unpack patch missing"
+        assert "EADDRINUSE" in ta, "EADDRINUSE retry patch missing"
+
+        # curate-clipping tolerant-skip 补丁（必需，否则 step0 datum build 崩 x2j3u）：
+        ae = pathlib.Path("/mnt/songzijun/Capability_Evolution/TRIM/trim/training/action_encoding.py").read_text()
+        assert "def action_is_visible(" in ae, "action_is_visible patch missing"
+        tod = pathlib.Path("/mnt/songzijun/Capability_Evolution/TRIM/trim/training/tinker_opd_datum.py").read_text()
+        assert "action_is_visible(step.target_action, visible)" in tod, "skip-clipped-doc call site missing"
+        assert "n_skip_clipped_doc" in tod, "skip counter missing"
+        from trim.training.action_encoding import action_is_visible
+        assert action_is_visible({"name": "curate", "arguments": {"add_ids": ["X"]}}, ["Y"]) is False
+        assert action_is_visible({"name": "curate", "arguments": {"add_ids": ["X"]}}, ["X"]) is True
+
+        # Verify the tensorboard writer helper + new tb scalar groups are present (from h3eb8).
+        assert "_make_tensorboard_writer" in ta and "_tb_add_scalars" in ta, \
+            "tensorboard writer helper missing in trainer_adapter.py"
+        assert '"performance"' in ta and '"agent"' in ta and '"optimization"' in ta \
+            and '"learning_signal"' in ta and '"trim"' in ta, \
+            "new tb scalar groups (performance/agent/optimization/learning_signal/trim) missing in trainer_adapter.py"
+        # actor.update() 优化指标（entropy/approx_kl/grad_norm/policy_loss）wired 检查。
+        fa = pathlib.Path("/mnt/songzijun/Capability_Evolution/TRIM/trim/integrations/verl/fsdp2_actor.py").read_text()
+        assert '"action_entropy"' in fa, "per-token entropy not exposed in _forward_response_logprobs"
+        assert '"entropy"' in fa and '"approx_kl"' in fa and '"grad_norm"' in fa and '"policy_loss"' in fa, \
+            "entropy/approx_kl/grad_norm/policy_loss metrics not emitted by actor.update()"
+        # approx_kl must be aggregated from the CISPO ratio.
+        assert "0.5 * (ratio - 1.0) ** 2" in fa, "approx_kl not aggregated from ratio in _rl_numerator"
+        print("ACTOR_METRICS_OK", {"entropy": True, "approx_kl": True, "grad_norm": True,
+                                   "policy_loss": True}, flush=True)
+        # reward_parts_group_stats 审计字段检查。
+        ro = pathlib.Path("/mnt/songzijun/Capability_Evolution/TRIM/trim/training/rl_opd_metrics.py").read_text()
+        for key in ("zero_variance_group_ratio", "group_reward_std_mean", "success_rate",
+                    "selected_ratio", "task_recall_mean", "n_const_reward_groups"):
+            assert key in ro, f"{key} not computed in reward_parts_group_stats"
+        print("AUDIT_FIELDS_OK", {"advantage_std": True, "zero_variance_group_ratio": True,
+                                   "success_rate": True, "selected_ratio": True}, flush=True)
+
+        # === Reward = final-answer recall ONLY（显式 --rl-reward → score_explicit_reward）===
+        # 双路径保险：显式 flag 走 score_explicit_reward（本 entry）；legacy rl_reward=None
+        # 的 `total = rec` 状态断言为回归保险（防无 flag 任务静默变 4-term composite）。
+        fc = pathlib.Path("/mnt/songzijun/Capability_Evolution/TRIM/trim/training/four_cell_runtime.py").read_text()
+        assert "def terminal_reward_breakdown(" in fc, "explicit-reward dispatch fn missing"
+        assert "from trim.training.reward_policy import score_explicit_reward" in fc, "explicit path not wired"
+        assert "rl_reward is None" in fc, "explicit/legacy dispatch branch missing"
+        rp = pathlib.Path("/mnt/songzijun/Capability_Evolution/TRIM/trim/training/reward_policy.py").read_text()
+        assert "EXPLICIT_RL_REWARDS" in rp and '"final-answer-recall"' in rp, "final-answer-recall not registered explicit"
+        assert "PROTOCOL_FA_ONLY" in rp, "FA-only protocol constant missing"
+        assert "def score_explicit_reward" in rp, "score_explicit_reward missing"
+        from trim.training.reward_policy import EXPLICIT_RL_REWARDS, reward_protocol_for, score_explicit_reward  # noqa: E402
+        assert "final-answer-recall" in EXPLICIT_RL_REWARDS
+        assert reward_protocol_for("final-answer-recall") == "trim_final_answer_recall_only_v1"
+        print("REWARD_EXPLICIT_PATH_OK", {"rl_reward": "final-answer-recall",
+                                          "path": "score_explicit_reward (no env, no logprobs)",
+                                          "fed_to": "CISPO+sr_opd_ce joint backward (trim/all rl_enabled)"}, flush=True)
+        assert '"final_answer_recall_only"' in fc and 'total = rec' in fc and '"total": -0.2' not in fc
+        print("REWARD_RECALL_ONLY_OK", {"protocol": "final_answer_recall_only"}, flush=True)
+
+        # === TRIM_TEACHER_COMPONENTS: teacher=精确联盟 / student=zero 断言 ===
+        # 源码补丁 [TRIM_TEACHER_COMPONENTS]（role_masks.teacher_mask_for_ids +
+        # four_cell_runtime.teacher_mask_for）env-gated 精确联盟覆盖；未设 env 行为不变。
+        import os
+        _rm = pathlib.Path("/mnt/songzijun/Capability_Evolution/TRIM/trim/adapters/role_masks.py").read_text()
+        _fc2 = pathlib.Path("/mnt/songzijun/Capability_Evolution/TRIM/trim/training/four_cell_runtime.py").read_text()
+        assert "TRIM_TEACHER_COMPONENTS" in _rm, "role_masks teacher-coalition patch missing"
+        assert "TRIM_TEACHER_COMPONENTS" in _fc2, "four_cell_runtime teacher-coalition patch missing"
+        _tc = os.environ.get("TRIM_TEACHER_COMPONENTS", "").strip()
+        assert _tc, "TRIM_TEACHER_COMPONENTS not set (teacher ablation entry requires it)"
+        from trim.training.four_cell_runtime import teacher_mask_for, student_mask_for
+        from trim.adapters.components import all_component_ids
+        _want = {t.strip() for t in _tc.replace(";", ",").split(",") if t.strip()}
+        assert _want <= set(all_component_ids("Harness-1")), _want
+        tmask = teacher_mask_for("all")
+        smask = student_mask_for("all")
+        assert {k for k, v in tmask.items() if v} == _want, (tmask, _want)
+        assert not any(smask.values()), ("student must be zero", smask)
+        # role_masks 路径（RESOLVED_CONFIG provenance）同样精确
+        from trim.adapters.role_masks import teacher_mask_for_ids
+        tmask2 = teacher_mask_for_ids(list(all_component_ids("Harness-1")), harness="Harness-1")
+        assert {k for k, v in tmask2.items() if v} == _want, tmask2
+        print("TEACHER_MASK_OK", {"teacher_key": os.environ.get("TEACHER_KEY"),
+                                  "teacher_on": sorted(_want), "student": "zero",
+                                  "n_on": len(_want)}, flush=True)
+
+        print("PATCH_CHECK_OK", {"startup_timeout_s": True, "resolve_queries_4tuple": True,
+                                 "eaddrinuse_retry": True, "skip_clipped_doc": True,
+                                 "tb_writer": True, "tb_scalar_groups": True,
+                                 "qwen35_arch": True, "reward_explicit_path": True,
+                                 "teacher_coalition_mask": True}, flush=True)
+        PY
+
+        # 模型 cp 到 /tmp（每节点自 cp，避 32 并发 JuiceFS 读 hang，t-cucac 教训）。
+        MODEL_SRC=/mnt/songzijun/models/Qwen3.5-27B
+        MODEL_LOCAL=/tmp/qwen35-27b
+        if [ ! -f "$MODEL_LOCAL/config.json" ]; then
+          rm -rf "$MODEL_LOCAL"
+          mkdir -p "$MODEL_LOCAL"
+          cp -r "$MODEL_SRC"/. "$MODEL_LOCAL"/
+        fi
+        test -f "$MODEL_LOCAL/config.json"
+        test -f "$MODEL_LOCAL/model.safetensors.index.json"
+        echo "MODEL_LOCAL_READY $MODEL_LOCAL host=$(hostname) node_rank=${NODE_RANK}"
+
+        python3 -m py_compile /mnt/songzijun/Capability_Evolution/TRIM/scripts/run_train_multinode.py
+        python3 -m py_compile /mnt/songzijun/Capability_Evolution/TRIM/scripts/run_train.py
+        cd /mnt/songzijun/Capability_Evolution
+        exec python3 /mnt/songzijun/Capability_Evolution/TRIM/scripts/run_train_multinode.py \
+          --nnodes 2 \
+          --nproc-per-node 8 \
+          --node-rank "${NODE_RANK}" \
+          --master-addr "${MASTER_ADDR}" \
+          --master-port "${MASTER_PORT}" \
+          --dist-backend nccl \
+          --rdzv-backend static \
+          --rdzv-id "qwen35-27b-trim-teacher-${TEACHER_KEY}-50step-16" \
+          --training-backend torch_ddp_lora \
+          --harness Harness-1 \
+          --benchmark bcplus_full \
+          --model_name /tmp/qwen35-27b \
+          --train_method trim \
+          --component all \
+          --train-env local_legacy \
+          --train-data sec \
+          --rl-data /mnt/songzijun/Capability_Evolution/TRIM/data/harness-1-rl-data \
+          --sec-corpus-root /mnt/songzijun/Capability_Evolution/TRIM/data/harness-1-sec-corpus \
+          --rl-reward final-answer-recall \
+          --train-steps 50 \
+          --train-groups-per-step 32 \
+          --group-size 8 \
+          --train-micro-batch-size 2 \
+          --train-heartbeat-every 8 \
+          --max-turns 40 \
+          --max-model-len 8192 \
+          --gpu-memory-utilization 0.90 \
+          --out "${OUT}"
+modelUri: ""
+juiceFsMountConfigs:
+    - volume: songzijun
+      juiceFsCluster: bj9-cloudml
+      subPath: /
+      mountPath: /mnt/songzijun
+      readOnly: false
+envConfigs:
+    - key: PYTHONPATH
+      value: /mnt/songzijun/Capability_Evolution/TRIM:/mnt/songzijun/Capability_Evolution/SCAPE-EasyOPD
+    - key: OPENAI_API_KEY
+      value: '**-****-***********-***-*-****-***'
+    - key: SCAPE_LOCAL_OPENAI_EMBEDDINGS
+      value: "1"
+    - key: TIKTOKEN_RS_CACHE_DIR
+      value: /tmp/tiktoken-bundle/tiktoken_rs_cache
+    - key: OUT
+      value: /mnt/songzijun/outputs/qwen35-27b-trim-teacher-esp-50step-16gpu_20261027
+    - key: TEACHER_KEY
+      value: esp
+    - key: PYTHONUNBUFFERED
+      value: "1"
+    - key: TRIM_GPU_KEEPALIVE
+      value: "0"
+    - key: PYTORCH_CUDA_ALLOC_CONF
+      value: expandable_segments:True
+    - key: SCAPE_FORCE_LOCAL_HARMONY
+      value: "1"
+    - key: TIKTOKEN_ENCODINGS_BASE
+      value: /tmp/tiktoken-bundle/share/tiktoken
+    - key: TIKTOKEN_CACHE_DIR
+      value: /tmp/tiktoken-bundle/tiktoken_cache
+    - key: CUDA_VISIBLE_DEVICES
+      value: 0,1,2,3,4,5,6,7
+queueId: "2334"
+priority: 5
+preemptible: false
+framework: pytorch
+resourceConfigs:
+    - nodeRole: worker
+      nodeNumber: 2
+      perNodeResourceSpec:
+        resourcePriority: GUARANTEED_PUBLIC
+        resourceName: cloudml.ng1gm402-8-8.20-224
+        resourceNumber: 8
+      elastic: false
+      preemptible: false
+enableTensorboard: true
+enableMetrics: false
+retryConfig:
+    enableRetry: false
+    maxRetryTimes: 1
+    policySets:
+        - JobFailed
+rdma: true
+diagOptions:
+    - name: HangDetection
+      enable: false
+alertConfig:
+    enableAlert: true
+    alertItems:
+        - alertConditions:
+            - FAILED
+          alertLevel: P2
+          alertReceivers:
+            persons:
+                - songzijun

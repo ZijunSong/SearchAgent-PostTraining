@@ -1,0 +1,59 @@
+jobName: yewu-exp-dual-s2-only-eval-1n8g-20261106-r2
+description: 'A2 eval attempt4=merge+eval 一体 job。merge 改 CloudML GPU 节点跑（手工 BA merge，键映射
+  248/248 本地验证，GPU 矩阵乘几分钟完成；本机 CPU 跑 9B 两次失败）。merge 完成后 exec 直通 trained-eval entry（跳过已存在产物）。对比锚点=A0:
+  hotpot EM 0.2730/F1 0.3478, musique EM 0.0890/F1 0.1450, invalid 32%。'
+accessType: PRIVATE
+imageConfig:
+  imageUrl: micr.cloud.mioffice.cn/songzijun/songzijun-cto:3050749-songzijun-cto
+  imageCommand: bash /mnt/songzijun/SearchAgent-PostTraining/experiments/dual_search_joint/scripts/cluster/cloudml_entry_dual_merge_s2.sh
+modelUri: ''
+juiceFsMountConfigs:
+- volume: songzijun
+  juiceFsCluster: bj9-cloudml
+  subPath: /
+  mountPath: /mnt/songzijun
+  readOnly: false
+envConfigs:
+- key: OUT
+  value: /mnt/songzijun/outputs/dual_s2_only_eval_20261106_r2
+- key: EVAL_ARM
+  value: s2_only
+- key: TRAINED_S2_ADAPTER
+  value: /mnt/songzijun/outputs/dual_s2_only_4n32g_20261106_r9/runs/s2_only/seed42/checkpoints/s2_iter_000032
+- key: PYTHONUNBUFFERED
+  value: '1'
+- key: MERGE_ADAPTER
+  value: /mnt/songzijun/outputs/dual_s2_only_4n32g_20261106_r9/runs/s2_only/seed42/checkpoints/s2_iter_000032
+queueId: '2334'
+priority: 5
+preemptible: false
+framework: pytorch
+resourceConfigs:
+- nodeRole: worker
+  nodeNumber: 1
+  perNodeResourceSpec:
+    resourcePriority: GUARANTEED_PUBLIC
+    resourceName: cloudml.ng1gm402-8-8.20-224
+    resourceNumber: 8
+  elastic: false
+  preemptible: false
+enableTensorboard: false
+enableMetrics: false
+retryConfig:
+  enableRetry: true
+  maxRetryTimes: 5
+  policySets:
+  - JobFailed
+rdma: false
+diagOptions:
+- name: HangDetection
+  enable: false
+alertConfig:
+  enableAlert: true
+  alertItems:
+  - alertConditions:
+    - FAILED
+    alertLevel: P2
+    alertReceivers:
+      persons:
+      - songzijun

@@ -1,0 +1,40 @@
+jobName: yewu-exp-searchagent-A-sft-rl-4n32g-20261028-r3
+description: 'A-r3 (retry of 6fkv0). 数据/模型已前置（raw+语料528503docs+index+splits 全验证，r2 数据阶段秒过）。修复：①vllm0.19.1 不认 --disable-log-requests（argparse 退出致教师服务未起）改 --no-enable-log-requests，失败自动倾倒日志；②verl 环境改内网镜像 pip 安装锁定版本 torch2.13/vllm0.32/tf5.16.1/fla0.5.2+verl[fsdp,vllm]（uv.lock 直链 pypi.org 计算节点不可达，4 pin 已验证镜像可下）；③VERL_PREFLIGHT 增 CUDA/驱动断言与日志。流水线：教师 rollout(2xTP=4/node,shard rank/4)->select-sft 8192->SFT 128up->GRPO 200it->导出评测。输出 /mnt/songzijun/outputs/searchagent-latency-A-seed1'
+accessType: PRIVATE
+imageConfig:
+  imageUrl: micr.cloud.mioffice.cn/songzijun/songzijun-cto:3050749-songzijun-cto
+  imageCommand: bash /mnt/songzijun/SearchAgent-PostTraining/search_agent_latency/scripts/cluster/cloudml_entry_A.sh
+juiceFsMountConfigs:
+  - volume: songzijun
+    juiceFsCluster: bj9-cloudml
+    subPath: /
+    mountPath: /mnt/songzijun
+    readOnly: false
+envConfigs:
+  - key: OUT
+    value: /mnt/songzijun/outputs/searchagent-latency-A-seed1
+  - key: PYTHONUNBUFFERED
+    value: "1"
+queueId: "2334"
+priority: 8
+framework: pytorch
+resourceConfigs:
+  - nodeRole: worker
+    nodeNumber: 4
+    perNodeResourceSpec:
+      resourcePriority: GUARANTEED_PUBLIC
+      resourceName: cloudml.ng1gm402-8-8.20-224
+      resourceNumber: 8
+    elastic: false
+    preemptible: false
+rdma: true
+enableTensorboard: false
+enableMetrics: false
+retryConfig:
+  enableRetry: false
+  maxRetryTimes: 1
+  policySets:
+    - JobFailed
+diagOptions:
+  - name: HangDetection
+    enable: false

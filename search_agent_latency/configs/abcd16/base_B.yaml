@@ -1,0 +1,99 @@
+# abcd16_v1 基础配置（指南 §13.3；B 覆盖层见 base 覆盖合并示例）
+schema_version: abcd16_v1
+experiment: B
+seed: 42
+resources:
+  nodes: 2
+  gpus_per_node: 8
+  colocated_sync: true
+precision:
+  train_parameters: bfloat16
+  rollout_parameters: bfloat16
+  deployment_quantization: separate_fp8_validation
+data:
+  paired_question_target: 4096
+  sampling_seed: 42
+  require_distinct_question_ids: true
+  require_split_overlap_audit: true
+contract:
+  max_calls_per_turn: 2
+  max_total_tool_calls: 16
+  max_assistant_turns: 16
+  parallel_independent_calls: true
+  early_exit: false
+  compression: none
+length:
+  max_model_context_tokens: 16384
+  max_initial_prompt_tokens: 2048
+  max_episode_generated_tokens: 4096
+  max_turn_generated_tokens: 1024
+  max_training_sequence_tokens: 16384
+  original_tool_response_hard_cap_tokens: 1024
+sft:
+  global_trajectory_batch: 64
+  stop_optimizer_updates: 64
+  learning_rate: 0.00001
+  warmup_optimizer_updates: 4
+  schedule_after_warmup: constant
+  assistant_only_loss: true
+  no_padding: true
+rl:
+  advantage_estimator: grpo
+  prompts_per_outer_step: 16
+  group_n: 4
+  desired_global_episode_mini_batch: 64
+  ppo_epochs: 1
+  desired_optimizer_updates_per_outer_step: 1
+  stop_outer_steps: 80
+  learning_rate: 0.000001
+  warmup_optimizer_updates: 10
+  schedule_after_warmup: constant
+  clip_ratio: 0.2
+  grad_clip: 1.0
+  actor_micro_batch_initial: 1
+  dynamic_token_batching: true
+  actor_token_budget_initial: 16384
+  old_logprob_token_budget_initial: 16384
+  ref_logprob_token_budget_initial: 16384
+  gradient_checkpointing: true
+  reward_config_mode: inherit_from_verified_baseline
+  add_latency_reward: false
+  use_kl_loss: true
+  kl_loss_coefficient: 0.001
+  use_kl_in_reward: false
+  reference_policy: own_sft_checkpoint
+  entropy_coefficient: 0.0
+optimizer:
+  name: adamw
+  betas: [0.9, 0.999]
+  eps: 0.00000001
+  weight_decay: 0.0
+rollout:
+  backend: vllm
+  tensor_parallel_size: 4
+  temperature: 0.7
+  top_p: 0.95
+  top_k: -1
+  enable_thinking: false
+  max_num_seqs_per_replica: 16
+  max_num_batched_tokens: 4096
+  gpu_memory_utilization: 0.50
+  require_prefix_cache_compatibility_check: true
+runtime:
+  episode_deadline_s: 180
+  per_tool_timeout_s: 15
+  max_tool_concurrency: 16
+  max_transient_retries: 1
+monitor:
+  dev_subset_questions: 128
+  eval_outer_steps: [0, 40, 80]
+checkpoint:
+  every_outer_steps: 40
+  save_final: true
+  save_full_training_state: true
+  hf_export: selected_final_only
+compression:
+  mode: none
+  trigger_tokens: 768
+  target_tokens: 512
+  preserve_original_sentence_ids: true

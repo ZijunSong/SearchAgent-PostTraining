@@ -1,0 +1,55 @@
+jobName: yewu-exp-searchagent-A-eval-1n4g-20261104-r1
+description: A-eval-r1（05 §6 主表评测）：3 模型（base/sft/rl）× 4 split（dev_quality 1024 / dev_latency
+  256 / hotpot_eval 7405 / musique_eval 2417）=12 组合。单节点 vLLM TP=4 轮换 serve + retrieval
+  server + eval_driver（新建：VLLMChatClient greedy+tools+thinking-off / SyncRetrievalAdapter
+  / queries=splits×labels 构造 gold 对齐 aggregate_quality）。含 GPU 保活（90min 对策）。284 单测绿+4
+  split 加载验证。rl/sft 模型=outputs/searchagent-latency-A-seed1/export_{sft,rl}。
+accessType: PRIVATE
+imageConfig:
+  imageUrl: micr.cloud.mioffice.cn/songzijun/songzijun-cto:3050749-songzijun-cto
+  imageCommand: bash /mnt/songzijun/SearchAgent-PostTraining/search_agent_latency/scripts/cluster/cloudml_entry_A_eval.sh
+modelUri: ''
+juiceFsMountConfigs:
+- volume: songzijun
+  juiceFsCluster: bj9-cloudml
+  subPath: /
+  mountPath: /mnt/songzijun
+  readOnly: false
+envConfigs:
+- key: OUT
+  value: /mnt/songzijun/outputs/searchagent-latency-A-eval
+- key: PYTHONUNBUFFERED
+  value: '1'
+queueId: '2334'
+priority: 5
+preemptible: false
+framework: pytorch
+resourceConfigs:
+- nodeRole: worker
+  nodeNumber: 1
+  perNodeResourceSpec:
+    resourcePriority: GUARANTEED_PUBLIC
+    resourceName: cloudml.ng1gm402-8-8.20-224
+    resourceNumber: 8
+  elastic: false
+  preemptible: false
+enableTensorboard: false
+enableMetrics: false
+retryConfig:
+  enableRetry: true
+  maxRetryTimes: 10
+  policySets:
+  - JobFailed
+rdma: false
+diagOptions:
+- name: HangDetection
+  enable: false
+alertConfig:
+  enableAlert: true
+  alertItems:
+  - alertConditions:
+    - FAILED
+    alertLevel: P2
+    alertReceivers:
+      persons:
+      - songzijun

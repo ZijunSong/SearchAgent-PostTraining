@@ -1,0 +1,57 @@
+jobName: yewu-exp-searchagent-A-sft-2n16g-20261102-r8
+description: 'A-sft-2n16g-r8（r7=flw0o 根因已修：Qwen3.8 chat template 守卫 × verl 逐条渲染不兼容——[system]/[assistant]/[tool] 单渲染全数 TemplateError 崩（rank5 exit1 连带全灭），另修 thinking-off 同口径提取（S/GP 按行级 kwargs）+ 连续 tool 组整渲染（B 数据实证）。A/B parquet 8192+415+8192+129 全量 sanity_check 逐 token 相等，297 单测绿。驱动门禁+重试×10 不变。SAL_STAGES=sft 完成后停 export_sft，RL 另提。16 卡=SAL_NNODES=2，fsdp_size=16。'
+accessType: PRIVATE
+imageConfig:
+    imageUrl: micr.cloud.mioffice.cn/songzijun/songzijun-cto:3050749-songzijun-cto
+    imageCommand: bash /mnt/songzijun/SearchAgent-PostTraining/search_agent_latency/scripts/cluster/cloudml_entry_A.sh
+modelUri: ""
+juiceFsMountConfigs:
+    - volume: songzijun
+      juiceFsCluster: bj9-cloudml
+      subPath: /
+      mountPath: /mnt/songzijun
+      readOnly: false
+envConfigs:
+    - key: OUT
+      value: /mnt/songzijun/outputs/searchagent-latency-A-seed1
+    - key: SAL_EXPERIMENT
+      value: A
+    - key: PYTHONUNBUFFERED
+      value: "1"
+    - key: SAL_STAGES
+      value: sft
+    - key: SAL_NNODES
+      value: "2"
+queueId: "2334"
+priority: 5
+preemptible: false
+framework: pytorch
+resourceConfigs:
+    - nodeRole: worker
+      nodeNumber: 2
+      perNodeResourceSpec:
+        resourcePriority: GUARANTEED_PUBLIC
+        resourceName: cloudml.ng1gm402-8-8.20-224
+        resourceNumber: 8
+      elastic: false
+      preemptible: false
+enableTensorboard: false
+enableMetrics: false
+retryConfig:
+    enableRetry: true
+    maxRetryTimes: 10
+    policySets:
+        - JobFailed
+rdma: true
+diagOptions:
+    - name: HangDetection
+      enable: false
+alertConfig:
+    enableAlert: true
+    alertItems:
+        - alertConditions:
+            - FAILED
+          alertLevel: P2
+          alertReceivers:
+            persons:
+                - songzijun

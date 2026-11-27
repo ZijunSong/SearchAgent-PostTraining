@@ -1,0 +1,60 @@
+jobName: yewu-exp-searchagent-B-rl-4n32g-20261103-r4
+description: B-rl-4n32g-r4（r3=f1yhh 12 attempt 全灭于平台 90min 低 GPU 利用率终止——准备段 pip+cp+init
+  全程空转，attempt7 撑到 ~76min 仍被静默拆）。三对策：①GPU 保活后台进程（30s/iter 轻 matmul，训练接管前写 marker 自退）；②verl
+  venv 持久缓存到 JuiceFS OUT/.cache（命中 <2min vs 全量 35min；首次 MISS 后回写）；③rl 模式权重 cp 并行前置（entry
+  开头后台拷，权重段只等收尾+校验）。RL 配置不变：export_sft 起训 GRPO 200 it，4node32gpu。
+accessType: PRIVATE
+imageConfig:
+  imageUrl: micr.cloud.mioffice.cn/songzijun/songzijun-cto:3050749-songzijun-cto
+  imageCommand: bash /mnt/songzijun/SearchAgent-PostTraining/search_agent_latency/scripts/cluster/cloudml_entry_A.sh
+modelUri: ''
+juiceFsMountConfigs:
+- volume: songzijun
+  juiceFsCluster: bj9-cloudml
+  subPath: /
+  mountPath: /mnt/songzijun
+  readOnly: false
+envConfigs:
+- key: OUT
+  value: /mnt/songzijun/outputs/searchagent-latency-B-seed1
+- key: SAL_EXPERIMENT
+  value: B
+- key: PYTHONUNBUFFERED
+  value: '1'
+- key: SAL_STAGES
+  value: rl
+- key: SAL_NNODES
+  value: '4'
+queueId: '2334'
+priority: 5
+preemptible: false
+framework: pytorch
+resourceConfigs:
+- nodeRole: worker
+  nodeNumber: 4
+  perNodeResourceSpec:
+    resourcePriority: GUARANTEED_PUBLIC
+    resourceName: cloudml.ng1gm402-8-8.20-224
+    resourceNumber: 8
+  elastic: false
+  preemptible: false
+enableTensorboard: false
+enableMetrics: false
+retryConfig:
+  enableRetry: true
+  maxRetryTimes: 20
+  policySets:
+  - JobFailed
+rdma: true
+diagOptions:
+- name: HangDetection
+  enable: false
+alertConfig:
+  enableAlert: true
+  alertItems:
+  - alertConditions:
+    - FAILED
+    alertLevel: P2
+    alertReceivers:
+      persons:
+      - songzijun

@@ -1,0 +1,26 @@
+# 实验 D：C + 工具结果轻量压缩（普通 read 见抽取句；expand=true 返回与 C 逐字一致的标准窗口）
+experiment: D
+agent:
+  max_calls_per_turn: 2
+  executor: parallel
+  observation_mode: extractive
+  tools: [search, read]
+sft:
+  data_view: D
+rl:
+  data_view: D
+runtime:
+  observation_mode: extractive
+  executor: parallel
+  max_calls_per_turn: 2
+  max_concurrency_per_episode: 2
+compression:
+  mode: extractive_sentences
+  compress_search_preview: false
+  raw_read_body_budget: 1024
+  compact_read_body_budget: 512
+  preserve_first_sentence: true
+  preserve_neighbor_sentences: 1
+  deduplicate_already_visible_sentences: true
+  rewrite_history: false
+  neural_compressor: null

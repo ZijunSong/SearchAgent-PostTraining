@@ -1,0 +1,107 @@
+{
+  "generated_at": "2026-10-27T15:20:48.924932",
+  "host": "de-50749-0830185143-ut19x-0830185149-846cdd44df-97tqs-rc",
+  "levels": {
+    "STATIC_READY": {
+      "status": "PASS",
+      "unit_tests": "PASS",
+      "unit_tail": "........................................................................ [ 39%]\n........................................................................ [ 78%]\n........................................                                 [100%]\n184 passed, 2 skipped in 44.40s\n",
+      "modules": [
+        {
+          "module": "config",
+          "status": "PASS"
+        },
+        {
+          "module": "protocols",
+          "status": "PASS"
+        },
+        {
+          "module": "utils",
+          "status": "PASS"
+        },
+        {
+          "module": "assets",
+          "status": "PASS"
+        },
+        {
+          "module": "data",
+          "status": "PASS"
+        },
+        {
+          "module": "retrieval",
+          "status": "PASS"
+        },
+        {
+          "module": "agent",
+          "status": "PASS"
+        },
+        {
+          "module": "training",
+          "status": "PASS"
+        },
+        {
+          "module": "transforms",
+          "status": "PASS"
+        },
+        {
+          "module": "evaluation",
+          "status": "PASS"
+        }
+      ]
+    },
+    "ASSETS_READY": {
+      "status": "NOT_RUN",
+      "missing": [
+        "raw data musique missing",
+        "corpus index missing"
+      ],
+      "detail": {
+        "model": {
+          "model": {
+            "status": "PASS",
+            "checked_files": 33,
+            "expected_files": 33,
+            "problems": [],
+            "root": "/mnt/songzijun/models/Qwen3.8-27B",
+            "offline": true
+          },
+          "datasets": [],
+          "status": "PASS"
+        },
+        "hotpot": "present",
+        "musique": "missing",
+        "corpus_index": "missing"
+      }
+    },
+    "DATA_READY": {
+      "status": "NOT_RUN",
+      "detail": {
+        "manifests/splits.json": "missing",
+        "manifests/corpus.json": "missing",
+        "sft_train.parquet": {
+          "A": "missing",
+          "B": "missing",
+          "C": "missing",
+          "D": "missing"
+        },
+        "rl_train.parquet": "missing",
+        "query_schedule.jsonl": "missing"
+      }
+    },
+    "CLUSTER_READY": {
+      "status": "NOT_RUN",
+      "detail": {
+        "status": "NOT_RUN"
+      }
+    },
+    "MODEL_READY": {
+      "status": "NOT_RUN",
+      "reason": "Qwen3.8-27B 前向/反向/导出/复载需真实 GPU；本机预检结果见 CLUSTER_READY"
+    },
+    "TRAIN_READY": {
+      "status": "NOT_RUN",
+      "reason": "四节点 SFT/GRPO smoke 需真实 4x8 集群；正式入口 scripts/train.sh 已就绪"
+    }
+  },
+  "highest_passed": "STATIC_READY"
+}

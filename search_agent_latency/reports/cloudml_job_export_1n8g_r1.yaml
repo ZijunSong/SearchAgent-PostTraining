@@ -1,0 +1,33 @@
+jobName: yewu-exp-searchagent-export-1n8g-20261126-r1
+description: SFT 1n8g 重训 ckpt 重导出（第 18 层坑修复）：A/B 双双 succeed 但 entry 哨兵复用旧 export_sft（11-02/11-03
+  违约数据模型），新 8-rank ckpt 未导出。本任务 CPU-only 跑 verl model_merger：A global_step_128 + B
+  global_step_128 顺序导出为新 export_sft（旧目录移除保留审计）。导出后提交 RL（A per-turn=1 严格 / B per-turn=2）。
+accessType: PRIVATE
+imageConfig:
+  imageUrl: micr.cloud.mioffice.cn/songzijun/songzijun-cto:3050749-songzijun-cto
+  imageCommand: bash /mnt/songzijun/SearchAgent-PostTraining/search_agent_latency/scripts/cluster/cloudml_export_sft_1n8g.sh
+juiceFsMountConfigs:
+- volume: songzijun
+  juiceFsCluster: bj9-cloudml
+  subPath: /
+  mountPath: /mnt/songzijun
+  readOnly: false
+tags:
+- MemQA-General-V5
+queueId: '2334'
+priority: 8
+framework: pytorch
+resourceConfigs:
+- nodeRole: worker
+  nodeNumber: 1
+  perNodeResourceSpec:
+    resourcePriority: GUARANTEED_PUBLIC
+    resourceName: cloudml.cputype1-108.1-8
+    resourceNumber: 16
+  elastic: false
+  preemptible: false
+retryConfig:
+  enableRetry: true
+  maxRetryTimes: 5
+  policySets:
+  - JobFailed

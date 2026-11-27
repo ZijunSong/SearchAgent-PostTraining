@@ -1,0 +1,6 @@
+# A2: S2 trains against frozen S1₀.
+experiment:
+  arm: s2_only
+training:
+  train_s1: false
+  train_s2: true

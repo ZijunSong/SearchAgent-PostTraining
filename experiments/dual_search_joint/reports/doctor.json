@@ -1,0 +1,144 @@
+{
+  "protocol_revision": "v1.1",
+  "config": {
+    "summary": "arm=joint seed=42 protocol=v1.1\nbudget_protocol=per_model\ntrain_s1=True train_s2=True\nQ=8 G=8 outer_iterations=256 minibatch_episodes=16\ns1 init=/mnt/songzijun/outputs/dual_search_joint_a0_v11_20261105_r15/checkpoints/init/s1_0_merged\ns2 init=/mnt/songzijun/models/Qwen3.5-9B",
+    "digest_sha": "8bea417d37f97a33"
+  },
+  "python_env": {
+    "python_version": "3.12.13",
+    "platform": "Linux-6.8.0-54-generic-x86_64-with-glibc2.35",
+    "deps": {
+      "numpy": {
+        "available": true,
+        "version": "2.2.6"
+      },
+      "yaml": {
+        "available": true,
+        "version": "6.0.3"
+      },
+      "torch": {
+        "available": true,
+        "version": "2.10.0+cu128"
+      },
+      "transformers": {
+        "available": true,
+        "version": "5.17.0"
+      },
+      "peft": {
+        "available": true,
+        "version": "0.21.0"
+      },
+      "vllm": {
+        "available": true,
+        "version": "0.19.1"
+      },
+      "ray": {
+        "available": false,
+        "version": "ModuleNotFoundError: No module named 'ray'"
+      },
+      "hydra": {
+        "available": false,
+        "version": "ModuleNotFoundError: No module named 'hydra'"
+      },
+      "omegaconf": {
+        "available": false,
+        "version": "ModuleNotFoundError: No module named 'omegaconf'"
+      },
+      "datasets": {
+        "available": false,
+        "version": "ModuleNotFoundError: No module named 'datasets'"
+      },
+      "pyarrow": {
+        "available": true,
+        "version": "26.0.1"
+      }
+    }
+  },
+  "gpu": {
+    "status": "OK",
+    "gpus": [
+      "NVIDIA M402 80GB HBM3, 81559 MiB",
+      "NVIDIA M402 80GB HBM3, 81559 MiB",
+      "NVIDIA M402 80GB HBM3, 81559 MiB",
+      "NVIDIA M402 80GB HBM3, 81559 MiB",
+      "NVIDIA M402 80GB HBM3, 81559 MiB",
+      "NVIDIA M402 80GB HBM3, 81559 MiB",
+      "NVIDIA M402 80GB HBM3, 81559 MiB",
+      "NVIDIA M402 80GB HBM3, 81559 MiB"
+    ]
+  },
+  "verl_integration": {
+    "verl_available": true,
+    "verl_version": null,
+    "verl_commit": null,
+    "symbols": {
+      "AgentLoopBase": "verl/experimental/agent_loop/agent_loop.py:240",
+      "AgentLoopOutput": "verl/experimental/agent_loop/agent_loop.py:88",
+      "RayPPOTrainer": "verl/trainer/ppo/ray_trainer.py:286",
+      "compute_advantage": "verl/trainer/ppo/ray_trainer.py:187",
+      "register_policy_loss": "verl/trainer/ppo/core_algos.py:53",
+      "update_policy": "FILE_MISSING"
+    },
+    "missing": [
+      "update_policy"
+    ],
+    "notes": [
+      "verl root: /mnt/songzijun/SearchAgent-PostTraining/search_agent_latency/third_party/verl"
+    ]
+  },
+  "models": {
+    "s1": {
+      "status": "OK",
+      "report": {
+        "model_path": "/mnt/songzijun/outputs/dual_search_joint_a0_v11_20261105_r15/checkpoints/init/s1_0_merged",
+        "role": "s1",
+        "architecture": "Qwen3_5ForCausalLM",
+        "model_class": "qwen3_5_text",
+        "tokenizer_class": "Qwen2Tokenizer",
+        "vocab_size": 248320,
+        "eos_token_id": 248044,
+        "pad_token_id": null,
+        "chat_template_present": false,
+        "thinking_supported": false,
+        "dtype": null,
+        "adapter_attached": false,
+        "adapter_path": null,
+        "trainable_param_names": 0,
+        "extra_frozen_param_names": 0,
+        "notes": [
+          "structural inspection only; weights not loaded on this machine"
+        ]
+      }
+    },
+    "s2": {
+      "status": "OK",
+      "report": {
+        "model_path": "/mnt/songzijun/models/Qwen3.5-9B",
+        "role": "s2",
+        "architecture": "Qwen3_5ForConditionalGeneration",
+        "model_class": "qwen3_5",
+        "tokenizer_class": "Qwen2Tokenizer",
+        "vocab_size": null,
+        "eos_token_id": null,
+        "pad_token_id": null,
+        "chat_template_present": true,
+        "thinking_supported": false,
+        "dtype": null,
+        "adapter_attached": false,
+        "adapter_path": null,
+        "trainable_param_names": 0,
+        "extra_frozen_param_names": 0,
+        "notes": [
+          "structural inspection only; weights not loaded on this machine"
+        ]
+      }
+    }
+  },
+  "honesty_note": "MISSING/NOT_RUN entries are facts, not failures to hide; formal runs must show GPU=OK and the locked deps available",
+  "readiness": {
+    "pure_logic": "OK",
+    "s1_training": "OK",
+    "s2_rollout": "OK",
+    "verl_bridge": "OK"
+  }
+}

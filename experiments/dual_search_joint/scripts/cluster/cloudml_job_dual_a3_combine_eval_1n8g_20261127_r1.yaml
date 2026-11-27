@@ -1,0 +1,62 @@
+jobName: yewu-exp-dual-a3-combine-eval-1n8g-20261127-r1
+description: 'A3(independent_combine) 组合评测：A1 的 S1ᴬ + A2 的 S2ᴮ 零训练直接组装（combine.py
+  搭档哈希 provenance 门），heldout 2000 题（hotpot 1000 + musique 1000，greedy/argmax，SAL
+  BM25 冻结检索），与 A0/A1/A2 完全同口径。权重直接复用 A1/A2 eval 的 merge 产物（字节级同源）。
+  项目：长上下文记忆 MemQA。目的：补齐五路对照表 A3 行，量化两单臂组合的叠加收益与互不兼容风险。
+  预估运行 6 小时。预期产出：eval jsonl + DONE.json + a3_combine manifest。停止条件：DONE.json
+  2000 行或确认失败。'
+accessType: PRIVATE
+imageConfig:
+  imageUrl: micr.cloud.mioffice.cn/songzijun/songzijun-cto:3050749-songzijun-cto
+  imageCommand: bash /mnt/songzijun/SearchAgent-PostTraining/experiments/dual_search_joint/scripts/cluster/cloudml_entry_dual_a3_eval_v12.sh
+modelUri: ''
+juiceFsMountConfigs:
+- volume: songzijun
+  juiceFsCluster: bj9-cloudml
+  subPath: /
+  mountPath: /mnt/songzijun
+  readOnly: false
+envConfigs:
+- key: OUT
+  value: /mnt/songzijun/outputs/dual_a3_eval_20261127_r1
+- key: S1_RUN
+  value: /mnt/songzijun/outputs/dual_s1_only_2n16g_20261120_r18/runs/s1_only/seed42
+- key: S2_RUN
+  value: /mnt/songzijun/outputs/dual_s2_only_2n16g_20261121_r21/runs/s2_only/seed42
+- key: INIT_MANIFEST
+  value: /mnt/songzijun/outputs/dual_s1_only_2n16g_20261120_r18/checkpoints/init/init_pair.json
+- key: S1_MERGED
+  value: /mnt/songzijun/outputs/dual_s1_only_trained_eval_20261126_r1/checkpoints/s1_trained_merged
+- key: S2_MERGED
+  value: /mnt/songzijun/outputs/dual_s2_only_trained_eval_20261126_r1/checkpoints/s2_trained_merged
+queueId: '2334'
+priority: 5
+preemptible: false
+framework: pytorch
+resourceConfigs:
+- nodeRole: worker
+  nodeNumber: 1
+  perNodeResourceSpec:
+    resourcePriority: GUARANTEED_PUBLIC
+    resourceName: cloudml.ng1gm402-8-8.20-224
+    resourceNumber: 8
+  elastic: false
+  preemptible: false
+enableTensorboard: false
+enableMetrics: false
+retryConfig:
+  enableRetry: false
+  maxRetryTimes: 0
+  policySets: []
+rdma: false
+alertConfig:
+  enableAlert: true
+  alertItems:
+  - alertConditions:
+    - FAILED
+    alertLevel: P2
+    alertReceivers:
+      persons:
+      - songzijun
+tags:
+- MemQA-General-V5

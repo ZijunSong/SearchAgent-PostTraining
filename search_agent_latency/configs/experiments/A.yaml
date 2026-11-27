@@ -1,0 +1,15 @@
+# 实验 A：标准 Search Agent（thinking off、每回合最多 1 次工具调用、允许正常结束）
+experiment: A
+agent:
+  max_calls_per_turn: 1
+  executor: serial
+  observation_mode: standard
+  tools: [search, read]
+sft:
+  data_view: A
+rl:
+  data_view: A
+runtime:
+  observation_mode: standard
+  executor: serial
+  max_calls_per_turn: 1

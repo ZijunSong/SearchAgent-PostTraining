@@ -1,0 +1,228 @@
+{
+  "corpus_name": "hotpot_musique_pooled_v1",
+  "public_corpus_dir": "/mnt/songzijun/SearchAgent-PostTraining/search_agent_latency/artifacts/data/corpus/public_corpus",
+  "private_labels_dir": "/mnt/songzijun/SearchAgent-PostTraining/search_agent_latency/artifacts/data/corpus/private_labels",
+  "docs": {
+    "count": 528503,
+    "path": "/mnt/songzijun/SearchAgent-PostTraining/search_agent_latency/artifacts/data/corpus/public_corpus/docs.jsonl",
+    "sha256": "ef76bb153fdb5d17ba41e644651328938021689d5e46784aea709d190806abbd",
+    "source_stats": {
+      "hotpotqa": {
+        "files": 2,
+        "questions": 97852,
+        "docs": 973367
+      },
+      "musique": {
+        "files": 1,
+        "questions": 2417,
+        "docs": 48315
+      }
+    }
+  },
+  "dedup": {
+    "key": "sha256(title + canonical_text)",
+    "short_len": 16,
+    "input_docs": 1021682,
+    "merged_duplicates": 493179,
+    "unique_docs": 528503,
+    "short_id_collisions": []
+  },
+  "labels": {
+    "count": 100269,
+    "path": "/mnt/songzijun/SearchAgent-PostTraining/search_agent_latency/artifacts/data/corpus/private_labels/labels.jsonl",
+    "sha256": "804ed98e8a82e91850f50b07212aa5c45a3324517ec806df8f0f74ea52bf6502",
+    "conflicts": [
+      {
+        "query_id": "hotpot:5a7b23ca554299042af8f703",
+        "type": "support_not_in_context",
+        "official": [
+          "Minoru Suzuki",
+          2
+        ]
+      },
+      {
+        "query_id": "hotpot:5abed6d45542990832d3a0ef",
+        "type": "support_not_in_context",
+        "official": [
+          "Jonathan Taylor Thomas",
+          20
+        ]
+      },
+      {
+        "query_id": "hotpot:5ab6b2fb5542995eadef0060",
+        "type": "support_not_in_context",
+        "official": [
+          "Francis Poulenc",
+          3
+        ]
+      },
+      {
+        "query_id": "hotpot:5ae0e2df5542990adbacf6b1",
+        "type": "support_not_in_context",
+        "official": [
+          "Pan's Labyrinth",
+          2
+        ]
+      },
+      {
+        "query_id": "hotpot:5a8d6138554299585d9e37c7",
+        "type": "support_not_in_context",
+        "official": [
+          "Rupert Grint",
+          4
+        ]
+      },
+      {
+        "query_id": "hotpot:5ab740165542992aa3b8c7fa",
+        "type": "support_not_in_context",
+        "official": [
+          "Walkerville, South Australia",
+          52
+        ]
+      },
+      {
+        "query_id": "hotpot:5ab2f812554299545a2cfaee",
+        "type": "support_not_in_context",
+        "official": [
+          "Khady Sylla",
+          2
+        ]
+      },
+      {
+        "query_id": "hotpot:5ae7e8ef5542994a481bbe05",
+        "type": "support_not_in_context",
+        "official": [
+          "Robbie Rist",
+          52
+        ]
+      },
+      {
+        "query_id": "hotpot:5ab273ee5542997061209606",
+        "type": "support_not_in_context",
+        "official": [
+          "Harry Styles",
+          4
+        ]
+      },
+      {
+        "query_id": "hotpot:5a84517355429933447460d5",
+        "type": "support_not_in_context",
+        "official": [
+          "William T. Anderson",
+          2
+        ]
+      },
+      {
+        "query_id": "hotpot:5a7e5b2455429934daa2fc10",
+        "type": "support_not_in_context",
+        "official": [
+          "South Park (season 12)",
+          20
+        ]
+      },
+      {
+        "query_id": "hotpot:5a846921554299123d8c2243",
+        "type": "support_not_in_context",
+        "official": [
+          "Hutterite",
+          40
+        ]
+      },
+      {
+        "query_id": "hotpot:5add66475542992200553af1",
+        "type": "support_not_in_context",
+        "official": [
+          "2013 Moore tornado",
+          2
+        ]
+      },
+      {
+        "query_id": "hotpot:5a847c91554299123d8c2268",
+        "type": "support_not_in_context",
+        "official": [
+          "Savannah cat",
+          2
+        ]
+      },
+      {
+        "query_id": "hotpot:5a7b629555429927d897bfa4",
+        "type": "support_not_in_context",
+        "official": [
+          "Albany and Schenectady Railroad",
+          30
+        ]
+      },
+      {
+        "query_id": "hotpot:5a80577a5542996402f6a4e9",
+        "type": "support_not_in_context",
+        "official": [
+          "Buprenorphine",
+          7
+        ]
+      },
+      {
+        "query_id": "hotpot:5a8164fb5542995ce29dcbf6",
+        "type": "support_not_in_context",
+        "official": [
+          "Jan Hooks",
+          8
+        ]
+      },
+      {
+        "query_id": "hotpot:5abe4bb855429965af743eb8",
+        "type": "support_not_in_context",
+        "official": [
+          "Drop Dead Fred",
+          2
+        ]
+      },
+      {
+        "query_id": "hotpot:5a90abc355429933b8a2058a",
+        "type": "support_not_in_context",
+        "official": [
+          "Minister of Defence (India)",
+          11
+        ]
+      },
+      {
+        "query_id": "hotpot:5ab6460b5542995eadeeff96",
+        "type": "support_not_in_context",
+        "official": [
+          "Rochester Hills, Michigan",
+          2
+        ]
+      },
+      {
+        "query_id": "hotpot:5a8c7b125542995e66a47614",
+        "type": "support_not_in_context",
+        "official": [
+          "Iowa State Cyclones football",
+          4
+        ]
+      },
+      {
+        "query_id": "hotpot:5a8a317455429930ff3c0cef",
+        "type": "support_not_in_context",
+        "official": [
+          "Jodie Whittaker",
+          3
+        ]
+      },
+      {
+        "query_id": "hotpot:5ae61bfd5542992663a4f261",
+        "type": "support_not_in_context",
+        "official": [
+          "Jimmy Butler (basketball)",
+          902
+        ]
+      }
+    ],
+    "conflict_count": 23
+  },
+  "aliases": {
+    "count": 528503,
+    "path": "/mnt/songzijun/SearchAgent-PostTraining/search_agent_latency/artifacts/data/corpus/private_labels/doc_aliases.jsonl",
+    "sha256": "aa2e5d27afb4b23be495cd21db595eaa49f33497eaf25a9645a8b3459de680bd"
+  },
+  "mu_sique_paragraph_as_document": true
+}

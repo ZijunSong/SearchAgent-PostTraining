@@ -1,0 +1,47 @@
+jobName: yewu-exp-searchagent-B-data-transform-cpu-20261102
+description: 'B 数据收尾 CPU 任务（GPU 零占用）：transform A->B strict-replay（并发 48）-> export/audit/resolve -> data_exported 哨兵。首跑 1976 problems 已定因修复（超时 10->60s/伪 mismatch=原 tool_failure 语义/RetrievalClient 跨 loop 复用根修）。教师=外部 Qwen3.8-27B-FP8。完成后 GPU 任务直接进 SFT。输出 OUT=searchagent-latency-B-seed1'
+accessType: PRIVATE
+imageConfig:
+  imageUrl: micr.cloud.mioffice.cn/songzijun/songzijun-cto:3050749-songzijun-cto
+  imageCommand: bash /mnt/songzijun/SearchAgent-PostTraining/search_agent_latency/scripts/cluster/cloudml_entry_B_data.sh
+juiceFsMountConfigs:
+  - volume: songzijun
+    juiceFsCluster: bj9-cloudml
+    subPath: /
+    mountPath: /mnt/songzijun
+    readOnly: false
+envConfigs:
+  - key: OUT
+    value: /mnt/songzijun/outputs/searchagent-latency-B-seed1
+  - key: SAL_EXPERIMENT
+    value: B
+  - key: PYTHONUNBUFFERED
+    value: "1"
+  - key: SAL_TEACHER_ENDPOINTS
+    value: http://s-20260730150312-cjf4o.kscn-hd-cloudml.xiaomi.srv
+  - key: SAL_TEACHER_MODEL_NAME
+    value: Qwen3.8-27B-FP8
+  - key: SAL_TEACHER_REVISION
+    value: 'cloudml-service:s-20260730150312-cjf4o-mliar@Qwen3.8-27B-FP8'
+  - key: SAL_TRANSFORM_CONCURRENCY
+    value: "48"
+queueId: "2334"
+priority: 8
+framework: pytorch
+resourceConfigs:
+  - nodeRole: worker
+    nodeNumber: 1
+    perNodeResourceSpec:
+      resourcePriority: GUARANTEED_PUBLIC
+      resourceName: cloudml.cputype1-108.1-8
+      resourceNumber: 32
+    elastic: false
+    preemptible: false
+rdma: false
+enableTensorboard: false
+enableMetrics: false
+retryConfig:
+  enableRetry: false
+  maxRetryTimes: 1
+  policySets:
+    - JobFailed

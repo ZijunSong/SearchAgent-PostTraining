@@ -1,0 +1,42 @@
+jobName: yewu-exp-searchagent-A-sft-rl-4n32g-20261102-r2
+description: 'A-r2 重提（r1=SFT argv 切片 bug：cmd[2:] 把 -m 模块名当 hydra override，missing EQUAL 全 rank 挂；已修为与 rl 同口径 hydra_overrides 直传，18 测试过）。数据 8192 就绪，SFT 128up -> GRPO 200it。输出同前'
+accessType: PRIVATE
+imageConfig:
+  imageUrl: micr.cloud.mioffice.cn/songzijun/songzijun-cto:3050749-songzijun-cto
+  imageCommand: bash /mnt/songzijun/SearchAgent-PostTraining/search_agent_latency/scripts/cluster/cloudml_entry_A.sh
+juiceFsMountConfigs:
+  - volume: songzijun
+    juiceFsCluster: bj9-cloudml
+    subPath: /
+    mountPath: /mnt/songzijun
+    readOnly: false
+envConfigs:
+  - key: OUT
+    value: /mnt/songzijun/outputs/searchagent-latency-A-seed1
+  - key: SAL_EXPERIMENT
+    value: A
+  - key: PYTHONUNBUFFERED
+    value: "1"
+queueId: "2334"
+priority: 8
+framework: pytorch
+resourceConfigs:
+  - nodeRole: worker
+    nodeNumber: 4
+    perNodeResourceSpec:
+      resourcePriority: GUARANTEED_PUBLIC
+      resourceName: cloudml.ng1gm402-8-8.20-224
+      resourceNumber: 8
+    elastic: false
+    preemptible: false
+rdma: true
+enableTensorboard: false
+enableMetrics: false
+retryConfig:
+  enableRetry: true
+  maxRetryTimes: 5
+  policySets:
+    - JobFailed
+diagOptions:
+  - name: HangDetection
+    enable: false

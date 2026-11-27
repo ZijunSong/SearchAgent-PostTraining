@@ -1,0 +1,48 @@
+jobName: yewu-exp-searchagent-A-data-teacher-cpu-20261028
+description: 'A 数据准备（CPU-only，4pod 并行）：教师走外部 Qwen3.8-27B-FP8 服务+CPU 检索。4 pod 各跑 1 个分片（NODE_COUNT=4）+ 每 pod 并发 64 + 每题取到第一条合格轨迹即停（01 §5.1）。shard_lock 协议与 GPU 任务互斥分摊。产物/哨兵共用 OUT；完成后写 data_exported，GPU 任务跳过数据阶段直进 SFT->RL。'
+accessType: PRIVATE
+imageConfig:
+  imageUrl: micr.cloud.mioffice.cn/songzijun/songzijun-cto:3050749-songzijun-cto
+  imageCommand: bash /mnt/songzijun/SearchAgent-PostTraining/search_agent_latency/scripts/cluster/cloudml_entry_A_data.sh
+juiceFsMountConfigs:
+  - volume: songzijun
+    juiceFsCluster: bj9-cloudml
+    subPath: /
+    mountPath: /mnt/songzijun
+    readOnly: false
+envConfigs:
+  - key: OUT
+    value: /mnt/songzijun/outputs/searchagent-latency-A-seed1
+  - key: PYTHONUNBUFFERED
+    value: "1"
+  - key: SAL_TEACHER_ENDPOINTS
+    value: http://s-20260730150312-cjf4o.kscn-hd-cloudml.xiaomi.srv
+  - key: SAL_TEACHER_MODEL_NAME
+    value: Qwen3.8-27B-FP8
+  - key: SAL_TEACHER_REVISION
+    value: 'cloudml-service:s-20260730150312-cjf4o-mliar@Qwen3.8-27B-FP8'
+  - key: SAL_TEACHER_CONCURRENCY
+    value: "64"
+  - key: SAL_MAX_INFLIGHT_TOOLS
+    value: "32"
+  - key: NODE_COUNT
+    value: "4"
+queueId: "2334"
+priority: 8
+framework: pytorch
+resourceConfigs:
+  - nodeRole: worker
+    nodeNumber: 4
+    perNodeResourceSpec:
+      resourcePriority: GUARANTEED_PUBLIC
+      resourceName: cloudml.cputype1-108.1-8
+      resourceNumber: 12
+    elastic: false
+    preemptible: false
+enableTensorboard: false
+enableMetrics: false
+retryConfig:
+  enableRetry: false
+  maxRetryTimes: 1
+  policySets:
+    - JobFailed

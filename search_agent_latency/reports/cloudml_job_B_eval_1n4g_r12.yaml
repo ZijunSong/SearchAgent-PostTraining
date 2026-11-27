@@ -1,0 +1,45 @@
+jobName: yewu-exp-searchagent-B-eval-1n4g-20261106-r12
+description: B-eval-r12（400 终局修复）：400 真因 = driver 发 tools 字段后 vLLM 默认 tool_choice=auto，而
+  serve 端缺 --enable-auto-tool-choice --tool-call-parser（错误文本实锤：'auto tool choice requires
+  --enable-auto-tool-choice'）。r12=entry serve 段补两 flag（qwen3_coder parser 与训练 XML
+  协议同源）。此前 sft/r6 时代'部分成功'是因为当时 driver 不发 tools。base_hotpot 的 1280 污染记录会被跳过检测（failed!=0）拦截重跑。
+accessType: PRIVATE
+imageConfig:
+  imageUrl: micr.cloud.mioffice.cn/songzijun/songzijun-cto:3050749-songzijun-cto
+  imageCommand: bash /mnt/songzijun/SearchAgent-PostTraining/search_agent_latency/scripts/cluster/cloudml_entry_B_eval.sh
+juiceFsMountConfigs:
+- volume: songzijun
+  juiceFsCluster: bj9-cloudml
+  subPath: /
+  mountPath: /mnt/songzijun
+  readOnly: false
+envConfigs:
+- key: PYTHONUNBUFFERED
+  value: '1'
+queueId: '2334'
+priority: 8
+preemptible: false
+framework: pytorch
+resourceConfigs:
+- nodeRole: worker
+  nodeNumber: 1
+  perNodeResourceSpec:
+    resourcePriority: GUARANTEED_PUBLIC
+    resourceName: cloudml.ng1gm402-8-8.20-224
+    resourceNumber: 8
+retryConfig:
+  enableRetry: true
+  maxRetryTimes: 10
+  policySets:
+  - JobFailed
+enableTensorboard: false
+enableMetrics: false
+alertConfig:
+  enableAlert: true
+  alertItems:
+  - alertConditions:
+    - FAILED
+    alertLevel: P2
+    alertReceivers:
+      persons:
+      - songzijun

@@ -1,0 +1,40 @@
+jobName: yewu-exp-searchagent-A-sft-rl-4n32g-20261027-r2
+description: 'A-r2 (retry of bel3h). 数据/模型已前置：raw hotpotqa 90447+7405+musique、语料 528503 docs+index+labels 100269、splits seed=20261027 全验证。修复：数据 verify-first；先装 uv 再 verl 锁定环境（r1 镜像无 uv）；教师四件套入系统 python；TEACH/SAL_PY 分离；SFT 前 verl 门禁。流水线：教师 rollout(2xTP=4/node) -> select-sft 8192 -> SFT 128up -> GRPO 200it -> 导出+评测。输出 /mnt/songzijun/outputs/searchagent-latency-A-seed1'
+accessType: PRIVATE
+imageConfig:
+  imageUrl: micr.cloud.mioffice.cn/songzijun/songzijun-cto:3050749-songzijun-cto
+  imageCommand: bash /mnt/songzijun/SearchAgent-PostTraining/search_agent_latency/scripts/cluster/cloudml_entry_A.sh
+juiceFsMountConfigs:
+  - volume: songzijun
+    juiceFsCluster: bj9-cloudml
+    subPath: /
+    mountPath: /mnt/songzijun
+    readOnly: false
+envConfigs:
+  - key: OUT
+    value: /mnt/songzijun/outputs/searchagent-latency-A-seed1
+  - key: PYTHONUNBUFFERED
+    value: "1"
+queueId: "2334"
+priority: 8
+framework: pytorch
+resourceConfigs:
+  - nodeRole: worker
+    nodeNumber: 4
+    perNodeResourceSpec:
+      resourcePriority: GUARANTEED_PUBLIC
+      resourceName: cloudml.ng1gm402-8-8.20-224
+      resourceNumber: 8
+    elastic: false
+    preemptible: false
+rdma: true
+enableTensorboard: false
+enableMetrics: false
+retryConfig:
+  enableRetry: false
+  maxRetryTimes: 1
+  policySets:
+    - JobFailed
+diagOptions:
+  - name: HangDetection
+    enable: false

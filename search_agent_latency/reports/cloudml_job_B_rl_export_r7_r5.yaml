@@ -1,0 +1,52 @@
+jobName: yewu-exp-B-rl-export-r7-1n0g-20261105-r5
+description: B-RL r7 200-ckpt 导出 r5（r4=pjxoa 死于 merger local_dir 指 ckpt 根找不到 fsdp_config.json——verl
+  RL ckpt 的 FSDP 布局在 actor/ 子层。A-rl 成功案例 export_meta 实锤 local_dir=.../global_step_200/actor。r5
+  修正 local_dir=actor 层（fsdp_config+分片+已补的 huggingface 树都在那）+HF_HUB_OFFLINE=1。装包/import
+  关 r3 起已全过。产物 OUT/export_rl_r7。
+accessType: PRIVATE
+imageConfig:
+  imageUrl: micr.cloud.mioffice.cn/songzijun/songzijun-cto:3050749-songzijun-cto
+  imageCommand: bash /mnt/songzijun/SearchAgent-PostTraining/search_agent_latency/scripts/cluster/cloudml_export_r7.sh
+modelUri: ''
+juiceFsMountConfigs:
+- volume: songzijun
+  juiceFsCluster: bj9-cloudml
+  subPath: /
+  mountPath: /mnt/songzijun
+  readOnly: false
+envConfigs:
+- key: OUT
+  value: /mnt/songzijun/outputs/searchagent-latency-B-seed1
+- key: PYTHONUNBUFFERED
+  value: '1'
+queueId: '2334'
+priority: 8
+preemptible: false
+framework: pytorch
+resourceConfigs:
+- nodeRole: worker
+  nodeNumber: 1
+  perNodeResourceSpec:
+    resourcePriority: GUARANTEED_PUBLIC
+    resourceName: cloudml.cputype1-108.1-8
+    resourceNumber: 8
+enableTensorboard: false
+enableMetrics: false
+retryConfig:
+  enableRetry: true
+  maxRetryTimes: 5
+  policySets:
+  - JobFailed
+rdma: false
+diagOptions:
+- name: HangDetection
+  enable: false
+alertConfig:
+  enableAlert: true
+  alertItems:
+  - alertConditions:
+    - FAILED
+    alertLevel: P2
+    alertReceivers:
+      persons:
+      - songzijun

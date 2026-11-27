@@ -1,0 +1,63 @@
+jobName: yewu-exp-searchagent-A-sft-1n8g-20261126-r11
+description: A-sft-2n16g-r10（abcd16_v1 重训，双调用过滤数据）：教师池合并 87,724 行/37,809 题，qualify
+  过滤 multi_call_per_turn 违规后 select 合格 6,265 条（per-turn=1 契约严格口径；reserve 新池 96% 双调用被排除）。SFT
+  128 updates 配置与 r9-SFT（跑通版）完全一致；唯一变化=数据集（双调用过滤后重建）。评测链已修复（17 层故障链），重训后出有效主表。284
+  单测绿。SAL_STAGES=sft，RL 另提。16 卡=SAL_NNODES=2。 资源改单节点 8 卡（用户指示，配额受限期降规格）、pri 5→8。 r11
+  重提（11-07 版曾排队后被用户终止让 rsi 先跑）。 修复：trainer.resume_mode=disable（verl auto-resume 撞旧
+  2 节点 16-rank ckpt，1n8g world=8 加载 rank 越界）。 修复2：trainer.resume_mode=disable（verl
+  sft auto-resume
+accessType: PRIVATE
+imageConfig:
+  imageUrl: micr.cloud.mioffice.cn/songzijun/songzijun-cto:3050749-songzijun-cto
+  imageCommand: bash /mnt/songzijun/SearchAgent-PostTraining/search_agent_latency/scripts/cluster/cloudml_entry_A.sh
+modelUri: ''
+juiceFsMountConfigs:
+- volume: songzijun
+  juiceFsCluster: bj9-cloudml
+  subPath: /
+  mountPath: /mnt/songzijun
+  readOnly: false
+envConfigs:
+- key: OUT
+  value: /mnt/songzijun/outputs/searchagent-latency-A-seed1
+- key: SAL_EXPERIMENT
+  value: A
+- key: SAL_STAGES
+  value: sft
+- key: SAL_NNODES
+  value: '1'
+queueId: '2334'
+priority: 8
+preemptible: false
+framework: pytorch
+resourceConfigs:
+- nodeRole: worker
+  nodeNumber: 1
+  perNodeResourceSpec:
+    resourcePriority: GUARANTEED_PUBLIC
+    resourceName: cloudml.ng1gm402-8-8.20-224
+    resourceNumber: 8
+  elastic: false
+  preemptible: false
+enableTensorboard: false
+enableMetrics: false
+retryConfig:
+  enableRetry: true
+  maxRetryTimes: 10
+  policySets:
+  - JobFailed
+rdma: false
+diagOptions:
+- name: HangDetection
+  enable: false
+alertConfig:
+  enableAlert: true
+  alertItems:
+  - alertConditions:
+    - FAILED
+    alertLevel: P2
+    alertReceivers:
+      persons:
+      - songzijun
+tags:
+- MemQA-General-V5

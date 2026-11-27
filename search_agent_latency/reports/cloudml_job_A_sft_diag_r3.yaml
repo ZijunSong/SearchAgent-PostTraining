@@ -1,0 +1,38 @@
+jobName: yewu-exp-searchagent-A-sft-diag-20261105-r3
+description: SFT 输出协议崩坏诊断：export_sft 在评测口径下 95.5% missing_answer_field（base 同题 25.6%
+  EM 正常）。单卡 TP=1 serve + 5 题 dev_quality + 原始输出 dump（评测 runner 形态/二轮 tool 观察后形态）。已静态排除：token
+  边界一致（训练=评测 GP 段头）、eos 一致（248046）、tokenizer/jinja 一致、训练分布 155/200 final JSON 正常。dump
+  原文一次定位。 pri 5→8（用户指示：1 卡小任务优先跑免排队）。 r2=k5rmu 失败根因：单卡 TP=1 显存下 Mamba cache blocks=324
+  < max_num_seqs 默认 1024 → CUDA graph capture 拒绝（Qwen3.5 linear-attn 架构特有）。r3=加 --max-num-seqs
+  32。
+accessType: PRIVATE
+imageConfig:
+  imageUrl: micr.cloud.mioffice.cn/songzijun/songzijun-cto:3050749-songzijun-cto
+  imageCommand: bash /mnt/songzijun/SearchAgent-PostTraining/search_agent_latency/scripts/cluster/cloudml_entry_A_sft_diag.sh
+juiceFsMountConfigs:
+- volume: songzijun
+  juiceFsCluster: bj9-cloudml
+  subPath: /
+  mountPath: /mnt/songzijun
+  readOnly: false
+envConfigs:
+- key: PYTHONUNBUFFERED
+  value: '1'
+queueId: '2334'
+priority: 8
+framework: pytorch
+resourceConfigs:
+- nodeRole: worker
+  nodeNumber: 1
+  perNodeResourceSpec:
+    resourcePriority: GUARANTEED_PUBLIC
+    resourceName: cloudml.ng1gm402-8-8.20-224
+    resourceNumber: 1
+  elastic: false
+  preemptible: false
+retryConfig:
+  enableRetry: true
+  maxRetryTimes: 3
+  policySets:
+  - JobFailed
+rdma: false

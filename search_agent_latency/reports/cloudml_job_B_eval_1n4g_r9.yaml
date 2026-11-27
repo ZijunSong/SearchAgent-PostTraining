@@ -1,0 +1,45 @@
+jobName: yewu-exp-searchagent-B-eval-1n4g-20261106-r9
+description: B-eval-r9（r8=da7vh 实测：并发16 下 musique 100% llm_error（272/272，r6 并发1 时
+  69 题全 ok——并发16 触发新 400 路径），且 hotpot 被 r6 死前的部分 summary（status=OK 但 5087 failed）骗过跳过。r9
+  修=①runner llm_error 即时落 failures_live.jsonl（detail 含 resp.text 真因立现）②跳过检测收紧：summary
+  status=OK 且 failed==0 才跳（部分失败的重跑）③并发 16 保持。
+accessType: PRIVATE
+imageConfig:
+  imageUrl: micr.cloud.mioffice.cn/songzijun/songzijun-cto:3050749-songzijun-cto
+  imageCommand: bash /mnt/songzijun/SearchAgent-PostTraining/search_agent_latency/scripts/cluster/cloudml_entry_B_eval.sh
+juiceFsMountConfigs:
+- volume: songzijun
+  juiceFsCluster: bj9-cloudml
+  subPath: /
+  mountPath: /mnt/songzijun
+  readOnly: false
+envConfigs:
+- key: PYTHONUNBUFFERED
+  value: '1'
+queueId: '2334'
+priority: 8
+preemptible: false
+framework: pytorch
+resourceConfigs:
+- nodeRole: worker
+  nodeNumber: 1
+  perNodeResourceSpec:
+    resourcePriority: GUARANTEED_PUBLIC
+    resourceName: cloudml.ng1gm402-8-8.20-224
+    resourceNumber: 8
+retryConfig:
+  enableRetry: true
+  maxRetryTimes: 10
+  policySets:
+  - JobFailed
+enableTensorboard: false
+enableMetrics: false
+alertConfig:
+  enableAlert: true
+  alertItems:
+  - alertConditions:
+    - FAILED
+    alertLevel: P2
+    alertReceivers:
+      persons:
+      - songzijun

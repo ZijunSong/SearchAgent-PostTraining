@@ -1,0 +1,20 @@
+{
+ "manifest_type": "train",
+ "protocol_revision": "v1.1",
+ "corpus_id": "hotpot_musique_pooled_v1",
+ "labels_source": "/mnt/songzijun/SearchAgent-PostTraining/search_agent_latency/artifacts/data/corpus/private_labels/labels.jsonl",
+ "labels_sha256": "804ed98e8a82e91850f50b07212aa5c45a3324517ec806df8f0f74ea52bf6502",
+ "sample_seed": 1729,
+ "selection_rule": "random.Random(1729).sample over question-hash-deduped hotpot TRAIN rows, sorted by query_id; eval (validation/dev) partitions never touched",
+ "blocks": [
+  {
+   "dataset": "hotpotqa",
+   "split": "train",
+   "file": "/mnt/songzijun/SearchAgent-PostTraining/experiments/dual_search_joint/manifests/train_shards/hotpotqa_train.jsonl",
+   "n_records": 10000,
+   "quota_requested": 10000,
+   "quota_unmet": false
+  }
+ ],
+ "note": "answers/supporting_doc_ids are reward-only (spec §4.2)"
+}

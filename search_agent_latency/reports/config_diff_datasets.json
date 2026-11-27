@@ -1,0 +1,45 @@
+{
+  "status": "FAIL",
+  "experiments": [
+    "A",
+    "B",
+    "C",
+    "D"
+  ],
+  "expected_sft_count": 8192,
+  "per_experiment": {
+    "A": {
+      "status": "FAIL",
+      "reason": "dataset_manifests_missing"
+    },
+    "B": {
+      "status": "FAIL",
+      "reason": "dataset_manifests_missing"
+    },
+    "C": {
+      "status": "FAIL",
+      "reason": "dataset_manifests_missing"
+    },
+    "D": {
+      "status": "FAIL",
+      "reason": "dataset_manifests_missing"
+    }
+  },
+  "problems": [],
+  "training_budget_problems": [],
+  "missing_artifacts": [
+    {
+      "artifact": "dataset manifests for A"
+    },
+    {
+      "artifact": "dataset manifests for B"
+    },
+    {
+      "artifact": "dataset manifests for C"
+    },
+    {
+      "artifact": "dataset manifests for D"
+    }
+  ],
+  "generated_at": "2026-10-28T19:46:44.333680"
+}

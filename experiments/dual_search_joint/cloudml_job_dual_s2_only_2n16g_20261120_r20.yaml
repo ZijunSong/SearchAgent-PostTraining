@@ -1,0 +1,49 @@
+jobName: yewu-exp-dual-s2_only-2n16g-20261120-r20
+description: A2(s2_only) r20（2n16g 从 iter1 重跑）：r19(hgkxd) failed=首个 S2 update 相 cuda:2 OOM——r18 microbatch 只按行分块，单行 forward 仍整体物化 [T,248320] fp32 logits+log_softmax，77.4GB 打满。修=s2_replay_updater 行内 response chunk（logits_to_keep 只物化 [K,vocab]+fused CE+逐 chunk 即时 backward，固定分母线性等价）+ gradient checkpointing + fp32 显式化。等价性 7 tests+97 基线 green。真机验证点=首 iter s2_clip 非 None。v1.2 三档 1.1/0.1/0，2500 iters，S2 LoRA r16/a32，S1 恒冻结。
+accessType: PUBLIC
+tags:
+    - MemQA-General-V5
+imageConfig:
+    imageUrl: micr.cloud.mioffice.cn/songzijun/songzijun-cto:3050749-songzijun-cto
+    imageCommand: bash /mnt/songzijun/SearchAgent-PostTraining/experiments/dual_search_joint/scripts/cluster/cloudml_entry_dual_train.sh
+modelUri: ""
+juiceFsMountConfigs:
+    - volume: songzijun
+      juiceFsCluster: bj9-cloudml
+      subPath: /
+      mountPath: /mnt/songzijun
+      readOnly: false
+envConfigs:
+    - key: OUT
+      value: /mnt/songzijun/outputs/dual_s2_only_2n16g_20261120_r20
+    - key: SAL_ARM
+      value: s2_only
+queueId: "2334"
+priority: 5
+preemptible: false
+framework: pytorch
+resourceConfigs:
+    - nodeRole: worker
+      nodeNumber: 2
+      perNodeResourceSpec:
+        resourcePriority: GUARANTEED_PUBLIC
+        resourceName: cloudml.ng1gm402-8-8.20-224
+        resourceNumber: 8
+      elastic: false
+      preemptible: false
+enableTensorboard: false
+enableMetrics: false
+retryConfig:
+    enableRetry: false
+    maxRetryTimes: 0
+    policySets: []
+rdma: true
+alertConfig:
+    enableAlert: true
+    alertItems:
+        - alertConditions:
+            - FAILED
+          alertLevel: P2
+          alertReceivers:
+            persons:
+                - songzijun

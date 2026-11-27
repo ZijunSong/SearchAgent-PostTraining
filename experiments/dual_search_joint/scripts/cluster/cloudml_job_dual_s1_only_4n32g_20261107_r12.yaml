@@ -1,0 +1,53 @@
+jobName: yewu-exp-dual-s1_only-4n32g_20261107-r12
+description: A1(s1_only) 重训 r12（r11 failed 实锤=update 相整批 forward 物化全词表 logits，96-192 行×2048×151936 fp32=60-240GB 超 80G 卡；修=compute_loss_and_backward 改 8 行一块梯度分块前向+逐块 backward，数学等价（denom 不变 grad 线性可加），97 tests green。v1.2 binary_em 三档 1.1/0.1/0 + 2 epoch=2500 iters，S1 LoRA r16/a32 lr=2e-6，S2 恒冻结，每 100 iters checkpoint。）
+accessType: PRIVATE
+imageConfig:
+  imageUrl: micr.cloud.mioffice.cn/songzijun/songzijun-cto:3050749-songzijun-cto
+  imageCommand: bash /mnt/songzijun/SearchAgent-PostTraining/experiments/dual_search_joint/scripts/cluster/cloudml_entry_dual_train.sh
+modelUri: ''
+juiceFsMountConfigs:
+- volume: songzijun
+  juiceFsCluster: bj9-cloudml
+  subPath: /
+  mountPath: /mnt/songzijun
+  readOnly: false
+envConfigs:
+- key: OUT
+  value: /mnt/songzijun/outputs/dual_s1_only_4n32g_20261107_r12
+- key: SAL_ARM
+  value: s1_only
+- key: PYTHONUNBUFFERED
+  value: '1'
+queueId: '2334'
+priority: 5
+preemptible: false
+framework: pytorch
+resourceConfigs:
+- nodeRole: worker
+  nodeNumber: 4
+  perNodeResourceSpec:
+    resourcePriority: GUARANTEED_PUBLIC
+    resourceName: cloudml.ng1gm402-8-8.20-224
+    resourceNumber: 8
+  elastic: false
+  preemptible: false
+enableTensorboard: false
+enableMetrics: false
+retryConfig:
+  enableRetry: true
+  maxRetryTimes: 5
+  policySets:
+  - JobFailed
+rdma: false
+diagOptions:
+- name: HangDetection
+  enable: false
+alertConfig:
+  enableAlert: true
+  alertItems:
+  - alertConditions:
+    - FAILED
+    alertLevel: P2
+    alertReceivers:
+      persons:
+      - songzijun

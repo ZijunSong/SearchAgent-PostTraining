@@ -1,0 +1,25 @@
+# 时延评测配置（05 §7）：固定部署资源、三种时间口径
+profile: latency
+deployment:
+  tensor_parallel_size: 4
+  replicas: 1
+  gpus: 4
+  dtype: bfloat16
+  thinking: false
+  speculative_decoding: false
+  max_model_len: 16384
+  max_num_seqs: null               # 写入 locks/deployment.json 前必须为实测值
+  gpu_memory_utilization: null
+  prefix_caching: null             # 05 §7.3：混合架构一致性检查后统一决定
+profiles:
+  latency_single:
+    concurrent_episodes: 1
+  latency_load8:
+    concurrent_episodes: 8
+ids:
+  hotpot: 512                      # latency_eval_ids：固定哈希抽取，测前冻结
+  musique: 256
+repeats: 3
+model_order_rotations: [A_B_C_D, C_D_A_B, D_C_B_A]
+time_metrics: [T_E2E, T_first_final_content, ttft, tpot, tool_time]
+exclude_from_e2e: [model_load, weight_sync]

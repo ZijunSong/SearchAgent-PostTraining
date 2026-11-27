@@ -1,0 +1,55 @@
+jobName: yewu-exp-searchagent-A-eval-1n4g-20261105-r7
+description: A-eval-r7（SFT 根因定位后重评：diag_report 实锤——SFT/RL 训练渲染带 tools 字段（chat template
+  注入 1943 token "# Tools" 段），模型学的是带工具段 prompt→XML tool_call；评测 r4-r6 不发 tools → prompt
+  缺段 → SFT/RL 行为崩坏（95.5% missing_answer_field，base 不敏感正常）。修=driver 恢复 tools 字段 + serve
+  加 --enable-auto-tool-choice --tool-call-parser qwen3_coder（400 根除+prompt 一致）。r6
+  数据 base 4 split 有效保留，sft/rl 重评。
+accessType: PRIVATE
+imageConfig:
+  imageUrl: micr.cloud.mioffice.cn/songzijun/songzijun-cto:3050749-songzijun-cto
+  imageCommand: bash /mnt/songzijun/SearchAgent-PostTraining/search_agent_latency/scripts/cluster/cloudml_entry_A_eval.sh
+modelUri: ''
+juiceFsMountConfigs:
+- volume: songzijun
+  juiceFsCluster: bj9-cloudml
+  subPath: /
+  mountPath: /mnt/songzijun
+  readOnly: false
+envConfigs:
+- key: OUT
+  value: /mnt/songzijun/outputs/searchagent-latency-A-eval
+- key: PYTHONUNBUFFERED
+  value: '1'
+queueId: '2334'
+priority: 5
+preemptible: false
+framework: pytorch
+resourceConfigs:
+- nodeRole: worker
+  nodeNumber: 1
+  perNodeResourceSpec:
+    resourcePriority: GUARANTEED_PUBLIC
+    resourceName: cloudml.ng1gm402-8-8.20-224
+    resourceNumber: 8
+  elastic: false
+  preemptible: false
+enableTensorboard: false
+enableMetrics: false
+retryConfig:
+  enableRetry: true
+  maxRetryTimes: 10
+  policySets:
+  - JobFailed
+rdma: false
+diagOptions:
+- name: HangDetection
+  enable: false
+alertConfig:
+  enableAlert: true
+  alertItems:
+  - alertConditions:
+    - FAILED
+    alertLevel: P2
+    alertReceivers:
+      persons:
+      - songzijun

@@ -1,0 +1,6 @@
+# A0 frozen: nothing trains; evaluation of the initial pair only.
+experiment:
+  arm: frozen
+training:
+  train_s1: false
+  train_s2: false

@@ -1,0 +1,55 @@
+jobName: yewu-exp-dual-s1_only-4n32g-20261107-r9
+description: A1(s1_only) 训练恢复（r9=pri5 4n32g，2026-11-07 用户启动）。全部 14 处修复已在位（A2 r9 已真机全链验证通过：NODE_RANK guard/无混写/S2ReplayUpdater/interval 键名修复）。A1 配置：S1 trainable(fresh RL LoRA r16/α32 lr=2e-6)+S2 恒 S2₀ 冻结+32 outer iters×Q8G8+每 8 iters checkpoint。
+accessType: PRIVATE
+imageConfig:
+  imageUrl: micr.cloud.mioffice.cn/songzijun/songzijun-cto:3050749-songzijun-cto
+  imageCommand: bash /mnt/songzijun/SearchAgent-PostTraining/experiments/dual_search_joint/scripts/cluster/cloudml_entry_dual_train.sh
+modelUri: ''
+juiceFsMountConfigs:
+- volume: songzijun
+  juiceFsCluster: bj9-cloudml
+  subPath: /
+  mountPath: /mnt/songzijun
+  readOnly: false
+envConfigs:
+- key: OUT
+  value: /mnt/songzijun/outputs/dual_s1_only_4n32g_20261107_r9
+- key: SAL_ARM
+  value: s1_only
+- key: TRAIN_ITERS
+  value: '32'
+- key: PYTHONUNBUFFERED
+  value: '1'
+queueId: '2334'
+priority: 5
+preemptible: false
+framework: pytorch
+resourceConfigs:
+- nodeRole: worker
+  nodeNumber: 4
+  perNodeResourceSpec:
+    resourcePriority: GUARANTEED_PUBLIC
+    resourceName: cloudml.ng1gm402-8-8.20-224
+    resourceNumber: 8
+  elastic: false
+  preemptible: false
+enableTensorboard: false
+enableMetrics: false
+retryConfig:
+  enableRetry: true
+  maxRetryTimes: 5
+  policySets:
+  - JobFailed
+rdma: false
+diagOptions:
+- name: HangDetection
+  enable: false
+alertConfig:
+  enableAlert: true
+  alertItems:
+  - alertConditions:
+    - FAILED
+    alertLevel: P2
+    alertReceivers:
+      persons:
+      - songzijun

@@ -1,0 +1,16 @@
+# 实验 C：B + 证据充分终止学习（在线执行与 B 完全相同，无 stop oracle；差异只在 SFT 数据视图）
+experiment: C
+agent:
+  max_calls_per_turn: 2
+  executor: parallel
+  observation_mode: standard
+  tools: [search, read]
+sft:
+  data_view: C
+rl:
+  data_view: C
+runtime:
+  observation_mode: standard
+  executor: parallel
+  max_calls_per_turn: 2
+  max_concurrency_per_episode: 2

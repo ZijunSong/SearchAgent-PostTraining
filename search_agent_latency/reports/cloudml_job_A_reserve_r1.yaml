@@ -1,0 +1,41 @@
+jobName: yewu-exp-searchagent-A-reserve-20261106-r1
+description: A-reserve-r1（重训方案 1 第一步）：train_reserve 教师补跑——双调用过滤器落地后合格 6265<8192（filter
+  掉 12374 条违反 max_calls_per_turn=1 的轨迹），按 01 §5 正规出路 reserve 扩展一次（SAL_RESERVE_LIMIT=15000
+  题 ×4 条轨迹，pipeline 已支持 limit+shard）。1node8gpu：vLLM 教师服务 ×2（TP=4, qwen3_coder 无关——教师是
+  sampling rollout）+ 4 分片 rollout + merge + select-sft(新过滤) + export + audit。产出新 sft_train.parquet
+  供重训。
+accessType: PRIVATE
+imageConfig:
+  imageUrl: micr.cloud.mioffice.cn/songzijun/songzijun-cto:3050749-songzijun-cto
+  imageCommand: bash /mnt/songzijun/SearchAgent-PostTraining/search_agent_latency/scripts/cluster/cloudml_entry_A_reserve.sh
+juiceFsMountConfigs:
+- volume: songzijun
+  juiceFsCluster: bj9-cloudml
+  subPath: /
+  mountPath: /mnt/songzijun
+  readOnly: false
+envConfigs:
+- key: OUT
+  value: /mnt/songzijun/outputs/searchagent-latency-A-reserve
+- key: SAL_RESERVE_LIMIT
+  value: '15000'
+- key: PYTHONUNBUFFERED
+  value: '1'
+queueId: '2334'
+priority: 5
+framework: pytorch
+resourceConfigs:
+- nodeRole: worker
+  nodeNumber: 1
+  perNodeResourceSpec:
+    resourcePriority: GUARANTEED_PUBLIC
+    resourceName: cloudml.ng1gm402-8-8.20-224
+    resourceNumber: 8
+  elastic: false
+  preemptible: false
+retryConfig:
+  enableRetry: true
+  maxRetryTimes: 10
+  policySets:
+  - JobFailed
+rdma: false

@@ -1,0 +1,17 @@
+# SSH 4 节点 × 8 GPU launcher profile
+profile: ssh_4x8
+launcher: ssh
+nodes: 4
+gpus_per_node: 8
+hosts_file: null          # cluster configure 生成 configs/cluster/hosts.txt（每行 host，rank 0..3）
+ssh:
+  user: null
+  identity_file: null
+  connect_timeout_s: 15
+shared_env:
+  SAL_MASTER_ADDR: null
+  SAL_MASTER_PORT: null
+  SAL_ARTIFACTS_ROOT: null
+retrieval_service:
+  bind_all_nodes: true
+  ports: [8787]

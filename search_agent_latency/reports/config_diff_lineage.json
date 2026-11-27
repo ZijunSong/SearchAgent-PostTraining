@@ -1,0 +1,51 @@
+{
+  "status": "FAIL",
+  "experiments": [
+    "A",
+    "B",
+    "C",
+    "D"
+  ],
+  "eval_query_sources": {
+    "dev_quality": 1024,
+    "dev_latency": 256,
+    "hotpot_eval": 7405,
+    "musique_eval": 2417,
+    "smoke_train": 32
+  },
+  "n_eval_query_ids": 11102,
+  "per_experiment": {
+    "A": {
+      "status": "FAIL",
+      "reason": "lineage_missing"
+    },
+    "B": {
+      "status": "FAIL",
+      "reason": "lineage_missing"
+    },
+    "C": {
+      "status": "FAIL",
+      "reason": "lineage_missing"
+    },
+    "D": {
+      "status": "FAIL",
+      "reason": "lineage_missing"
+    }
+  },
+  "leaks": [],
+  "missing_artifacts": [
+    {
+      "artifact": "training lineage for A"
+    },
+    {
+      "artifact": "training lineage for B"
+    },
+    {
+      "artifact": "training lineage for C"
+    },
+    {
+      "artifact": "training lineage for D"
+    }
+  ],
+  "generated_at": "2026-10-28T19:46:41.307526"
+}

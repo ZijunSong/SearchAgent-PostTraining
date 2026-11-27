@@ -1,0 +1,49 @@
+jobName: yewu-exp-dual-s2_only-1n8g-20261124-r22
+description: A2(s2_only) r22b（1n8g 利用率对齐 GPU 利用率实践文档）：r22 基础上加 vLLM 原生 DP=4——单 AsyncLLMEngine 承载 4 个 engine core（cuda:0-3 各 util0.85，内部 least-loaded 路由，TP=1 无 all-reduce），S1 cuda:4，S2 trainer 独占 cuda:5，6/8 卡实质工作。去阻塞+8group 并发+device 出 config 全保留；数学等价不变（episode 分布与调度无关），pair_001075 resume 余 1425 iter。预期 6min/iter→~2min/iter，8 卡平均利用率 ~50-55%（文档 §三.1/四.2/四.3：按实际需要申请+并行轨迹+单位卡时产出判据），enableMetrics 开启供 util 观测。
+accessType: PUBLIC
+tags:
+    - MemQA-General-V5
+imageConfig:
+    imageUrl: micr.cloud.mioffice.cn/songzijun/songzijun-cto:3050749-songzijun-cto
+    imageCommand: bash /mnt/songzijun/SearchAgent-PostTraining/experiments/dual_search_joint/scripts/cluster/cloudml_entry_dual_train.sh
+modelUri: ""
+juiceFsMountConfigs:
+    - volume: songzijun
+      juiceFsCluster: bj9-cloudml
+      subPath: /
+      mountPath: /mnt/songzijun
+      readOnly: false
+envConfigs:
+    - key: OUT
+      value: /mnt/songzijun/outputs/dual_s2_only_2n16g_20261121_r21
+    - key: SAL_ARM
+      value: s2_only
+queueId: "2334"
+priority: 5
+preemptible: false
+framework: pytorch
+resourceConfigs:
+    - nodeRole: worker
+      nodeNumber: 1
+      perNodeResourceSpec:
+        resourcePriority: GUARANTEED_PUBLIC
+        resourceName: cloudml.ng1gm402-8-8.20-224
+        resourceNumber: 8
+      elastic: false
+      preemptible: false
+enableTensorboard: false
+enableMetrics: true
+retryConfig:
+    enableRetry: false
+    maxRetryTimes: 0
+    policySets: []
+rdma: false
+alertConfig:
+    enableAlert: true
+    alertItems:
+        - alertConditions:
+            - FAILED
+          alertLevel: P2
+          alertReceivers:
+            persons:
+                - songzijun

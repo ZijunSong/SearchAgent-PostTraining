@@ -1,0 +1,6 @@
+# A1: S1 trains against frozen S2₀ (same training sampling settings; §1.2).
+experiment:
+  arm: s1_only
+training:
+  train_s1: true
+  train_s2: false

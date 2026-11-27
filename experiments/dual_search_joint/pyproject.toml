@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "dual-search-joint"
+version = "0.1.0"
+description = "System 1 / System 2 five-arm joint training comparison (SearchJev-inspired controlled experiment)"
+requires-python = ">=3.10"
+dependencies = [
+    # Core pure-logic deps (CPU-safe). Heavy deps (torch/transformers/peft/verl/vllm)
+    # are resolved per-machine and recorded in manifests/dependencies.yaml; see docs
+    # §2.4 of the spec — lock versions on the machine that runs, do not guess here.
+    "numpy>=1.24",
+    "pyyaml>=6.0",
+]
+
+[project.optional-dependencies]
+ml = ["torch>=2.1", "transformers>=4.40", "peft>=0.10"]
+analysis = ["scipy>=1.10", "pandas>=2.0"]
+dev = ["pytest>=7.0"]
+
+[tool.setuptools]
+packages = { find = { include = ["common*", "env*", "policies*", "rollout*", "training*", "evaluation*", "data*", "scripts*"] } }
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

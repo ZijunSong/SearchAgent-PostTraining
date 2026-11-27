@@ -1,0 +1,55 @@
+jobName: yewu-exp-dual-s1_only-4n32g_20261107-r16
+description: A1(s1_only) 重训 r16（r15 failed 实锤=iter1 完成两轮后 iter2 阶段 GPU1 累积 62GB OOM：变长 maxlen 的 24-48 次 chunk forward/backward 让缓存分配器碎片化（6GB reserved-unallocated）；修=①CHUNK 8→4（单 chunk logits 峰值 10GB→5GB）②每 chunk 后 del logits+torch.cuda.empty_cache() ③yaml 加 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True（仅主进程 GPU1；vLLM EngineCore 是独立 spawn 进程在 GPU0，0.19.1 非 0.8.5 无冲突）。r10-r15 六层修复链全在。v1.2 binary_em 三档 1.1/0.1/0 + 2 epoch=2500 iters，S1 LoRA r16/a32 lr=2e-6，S2 恒冻结，每 100 iters checkpoint。）
+accessType: PRIVATE
+imageConfig:
+  imageUrl: micr.cloud.mioffice.cn/songzijun/songzijun-cto:3050749-songzijun-cto
+  imageCommand: bash /mnt/songzijun/SearchAgent-PostTraining/experiments/dual_search_joint/scripts/cluster/cloudml_entry_dual_train.sh
+modelUri: ''
+juiceFsMountConfigs:
+- volume: songzijun
+  juiceFsCluster: bj9-cloudml
+  subPath: /
+  mountPath: /mnt/songzijun
+  readOnly: false
+envConfigs:
+- key: OUT
+  value: /mnt/songzijun/outputs/dual_s1_only_4n32g_20261107_r16
+- key: SAL_ARM
+  value: s1_only
+- key: PYTHONUNBUFFERED
+  value: '1'
+- key: PYTORCH_CUDA_ALLOC_CONF
+  value: expandable_segments:True
+queueId: '2334'
+priority: 5
+preemptible: false
+framework: pytorch
+resourceConfigs:
+- nodeRole: worker
+  nodeNumber: 4
+  perNodeResourceSpec:
+    resourcePriority: GUARANTEED_PUBLIC
+    resourceName: cloudml.ng1gm402-8-8.20-224
+    resourceNumber: 8
+  elastic: false
+  preemptible: false
+enableTensorboard: false
+enableMetrics: false
+retryConfig:
+  enableRetry: true
+  maxRetryTimes: 5
+  policySets:
+  - JobFailed
+rdma: false
+diagOptions:
+- name: HangDetection
+  enable: false
+alertConfig:
+  enableAlert: true
+  alertItems:
+  - alertConditions:
+    - FAILED
+    alertLevel: P2
+    alertReceivers:
+      persons:
+      - songzijun

@@ -1,0 +1,54 @@
+jobName: yewu-exp-searchagent-A-eval-1n4g-20261105-r5
+description: A-eval-r5（r4=hvnth 两层修复后重提：①tool_choice=auto 触发 vLLM 400（需 --enable-auto-tool-choice）→
+  driver 去掉 tool_choice，走 qwen3_coder 文本协议（与训练 rollout 同源，tool_parser 解析）；②GPU util=0
+  被平台停→并发 16 打满 batching + 评测期轻量 GPU 保活兜底。r4 已证并发 16 吞吐可行（dev_quality 2h10m 跑完流程）。矩阵
+  3 模型×4 split，pri5 1n8g retry 10。
+accessType: PRIVATE
+imageConfig:
+  imageUrl: micr.cloud.mioffice.cn/songzijun/songzijun-cto:3050749-songzijun-cto
+  imageCommand: bash /mnt/songzijun/SearchAgent-PostTraining/search_agent_latency/scripts/cluster/cloudml_entry_A_eval.sh
+modelUri: ''
+juiceFsMountConfigs:
+- volume: songzijun
+  juiceFsCluster: bj9-cloudml
+  subPath: /
+  mountPath: /mnt/songzijun
+  readOnly: false
+envConfigs:
+- key: OUT
+  value: /mnt/songzijun/outputs/searchagent-latency-A-eval
+- key: PYTHONUNBUFFERED
+  value: '1'
+queueId: '2334'
+priority: 5
+preemptible: false
+framework: pytorch
+resourceConfigs:
+- nodeRole: worker
+  nodeNumber: 1
+  perNodeResourceSpec:
+    resourcePriority: GUARANTEED_PUBLIC
+    resourceName: cloudml.ng1gm402-8-8.20-224
+    resourceNumber: 8
+  elastic: false
+  preemptible: false
+enableTensorboard: false
+enableMetrics: false
+retryConfig:
+  enableRetry: true
+  maxRetryTimes: 10
+  policySets:
+  - JobFailed
+rdma: false
+diagOptions:
+- name: HangDetection
+  enable: false
+alertConfig:
+  enableAlert: true
+  alertItems:
+  - alertConditions:
+    - FAILED
+    alertLevel: P2
+    alertReceivers:
+      persons:
+      - songzijun

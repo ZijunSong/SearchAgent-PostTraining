@@ -1,0 +1,60 @@
+jobName: yewu-exp-dual-a3-combine-eval-1n8g-20261107-r1
+description: 'A3(independent_combine) 组合评测=S1ᴬ(A1 s1_only 训练产物)+S2ᴮ(A2 s2-32 merge
+  产物)直接组合零额外训练(§1.1)。entry 等待 A1 checkpoint(最多24h)→combine.py provenance 门→S1ᴬ PEFT
+  merge(同树标准流程)→smoke 门→formal 2000 题。对照锚点=A0 0.2730/0.0890; A2=0.2750/0.0830。§16.3
+  关键比较: A3−A1、A3−A2 独立组件合并是否有益。'
+accessType: PRIVATE
+imageConfig:
+  imageUrl: micr.cloud.mioffice.cn/songzijun/songzijun-cto:3050749-songzijun-cto
+  imageCommand: bash /mnt/songzijun/SearchAgent-PostTraining/experiments/dual_search_joint/scripts/cluster/cloudml_entry_dual_a3.sh
+modelUri: ''
+juiceFsMountConfigs:
+- volume: songzijun
+  juiceFsCluster: bj9-cloudml
+  subPath: /
+  mountPath: /mnt/songzijun
+  readOnly: false
+envConfigs:
+- key: OUT
+  value: /mnt/songzijun/outputs/dual_a3_eval_20261107_r1
+- key: PYTHONUNBUFFERED
+  value: '1'
+- key: S1_RUN
+  value: /mnt/songzijun/outputs/dual_s1_only_4n32g_20261107_r9/runs/s1_only/seed42
+- key: S2_RUN
+  value: /mnt/songzijun/outputs/dual_s2_only_4n32g_20261106_r9/runs/s2_only/seed42
+- key: A2_EVAL_OUT
+  value: /mnt/songzijun/outputs/dual_s2_only_eval_20261106_r2
+queueId: '2334'
+priority: 5
+preemptible: false
+framework: pytorch
+resourceConfigs:
+- nodeRole: worker
+  nodeNumber: 1
+  perNodeResourceSpec:
+    resourcePriority: GUARANTEED_PUBLIC
+    resourceName: cloudml.ng1gm402-8-8.20-224
+    resourceNumber: 8
+  elastic: false
+  preemptible: false
+enableTensorboard: false
+enableMetrics: false
+retryConfig:
+  enableRetry: true
+  maxRetryTimes: 5
+  policySets:
+  - JobFailed
+rdma: false
+diagOptions:
+- name: HangDetection
+  enable: false
+alertConfig:
+  enableAlert: true
+  alertItems:
+  - alertConditions:
+    - FAILED
+    alertLevel: P2
+    alertReceivers:
+      persons:
+      - songzijun

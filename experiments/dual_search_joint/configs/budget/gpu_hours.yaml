@@ -1,0 +1,6 @@
+# Protocol C (§12.3): budget curves vs cumulative consumption; A3 = sum of
+# component budgets; device-hours by actual occupancy.
+budget:
+  protocol: gpu_hours
+  description: EM/F1 vs rollout episodes / S2 generated tokens / training
+    processed tokens (S1, S2 separately) / GPU-hours (rollout, training)

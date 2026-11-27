@@ -1,0 +1,18 @@
+{
+  "kind": "demo_stub",
+  "note": "synthetic plumbing data; NOT eligible for formal results",
+  "corpus": {
+    "file": "data/demo/demo_corpus.jsonl",
+    "n_docs": 64,
+    "corpus_id": "demo_stub",
+    "corpus_revision": "demo-rev0"
+  },
+  "train": {
+    "file": "data/demo/demo_train.jsonl",
+    "n": 32
+  },
+  "heldout": {
+    "file": "data/demo/demo_heldout.jsonl",
+    "n": 8
+  }
+}

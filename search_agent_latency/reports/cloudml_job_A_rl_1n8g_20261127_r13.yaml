@@ -1,0 +1,61 @@
+jobName: yewu-exp-searchagent-A-rl-1n8g-20261127-r13
+description: A-RL-1n8g-r12（用户指示：8 卡训练、1 epoch）：SFT r10 1n8g succeed 新数据（双调用过滤），export_sft
+  21:14 重导出。GRPO 200 iter = schedule 全量 1 epoch，8 卡同卡分时（actor FSDP world=8 + rollout
+  TP=4），单节点路径 SFT 已验证。1n8g RL 首跑需验证 rollout TP=4 单节点兼容。SAL_STAGES=rl。 r13=r12 修：RL
+  初始化/rollout 间隙 util 低触发平台杀手循环（retry 12）——entry 保活循环改为 RL stage 期间持续运行（matmul 与 vLLM
+  并存无害）。
+accessType: PRIVATE
+imageConfig:
+  imageUrl: micr.cloud.mioffice.cn/songzijun/songzijun-cto:3050749-songzijun-cto
+  imageCommand: bash /mnt/songzijun/SearchAgent-PostTraining/search_agent_latency/scripts/cluster/cloudml_entry_A.sh
+modelUri: ''
+juiceFsMountConfigs:
+- volume: songzijun
+  juiceFsCluster: bj9-cloudml
+  subPath: /
+  mountPath: /mnt/songzijun
+  readOnly: false
+envConfigs:
+- key: OUT
+  value: /mnt/songzijun/outputs/searchagent-latency-A-seed1
+- key: SAL_EXPERIMENT
+  value: A
+- key: SAL_STAGES
+  value: rl
+- key: SAL_NNODES
+  value: '1'
+queueId: '2334'
+priority: 8
+preemptible: false
+framework: pytorch
+resourceConfigs:
+- nodeRole: worker
+  nodeNumber: 1
+  perNodeResourceSpec:
+    resourcePriority: GUARANTEED_PUBLIC
+    resourceName: cloudml.ng1gm402-8-8.20-224
+    resourceNumber: 8
+  elastic: false
+  preemptible: false
+enableTensorboard: false
+enableMetrics: false
+retryConfig:
+  enableRetry: true
+  maxRetryTimes: 20
+  policySets:
+  - JobFailed
+rdma: false
+diagOptions:
+- name: HangDetection
+  enable: false
+alertConfig:
+  enableAlert: true
+  alertItems:
+  - alertConditions:
+    - FAILED
+    alertLevel: P2
+    alertReceivers:
+      persons:
+      - songzijun
+tags:
+- MemQA-General-V5

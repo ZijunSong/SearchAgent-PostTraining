@@ -1,0 +1,113 @@
+{
+  "generated_at": "2026-10-27",
+  "project": "search_agent_latency",
+  "root": "/mnt/songzijun/SearchAgent-PostTraining/search_agent_latency",
+  "specs": [
+    "instruction_markdown_files/00_工程契约_依赖模型数据与集群准备.md",
+    "instruction_markdown_files/01_A_标准SearchAgent_SFT与RL基线.md",
+    "instruction_markdown_files/02_B_并行调用学习与执行.md",
+    "instruction_markdown_files/03_C_证据充分终止学习.md",
+    "instruction_markdown_files/04_D_工具结果轻量压缩与按需展开.md",
+    "instruction_markdown_files/05_统一验收_可比性审计与实验启动手册.md"
+  ],
+  "implemented_modules": {
+    "config_utils": {
+      "files": ["src/search_agent_latency/config.py", "src/search_agent_latency/utils/{hashing,io,tokens}.py"],
+      "status": "DONE",
+      "notes": "common+experiments 分层解析、预算契约断言、真实 Qwen tokenizer 计数、fit_sentence_window（Unicode code-point 游标）"
+    },
+    "protocols": {
+      "files": ["src/search_agent_latency/protocols/{messages,tools,final_answer,visibility}.py"],
+      "status": "DONE",
+      "notes": "qwen3_coder 工具块解析/渲染（运行时拼接协议标记）、top_k=5 强校验、read 仅限已发现 doc、最终 JSON 严格解析+引用可见性、片段区间并集可见性、EpisodeState"
+    },
+    "retrieval": {
+      "files": ["src/search_agent_latency/retrieval/{index,server,client,renderer}.py"],
+      "status": "DONE",
+      "notes": "bm25s 全局索引（tie=doc_id、preview<=128 tokens）、FastAPI /healthz /version /search /read（线程池、未知 doc 结构化错误、expand 与 standard 逐字一致）、httpx 客户端、standard/extractive renderer（确定性抽取、回退原因、不重编号）"
+    },
+    "agent": {
+      "files": ["src/search_agent_latency/agent/{loop,executor,termination,token_wiring}.py"],
+      "status": "DONE",
+      "notes": "serial/parallel executor（并发2、独立超时、保序回传、快照依赖检查、attempted/executed 分计）、预算 final-only、run_episode、SearchAgentLoop（verl 延迟 import、reward 落最后有效生成位）、官方模板 roundtrip 与连续 wiring 前缀一致（真实 tokenizer 验证）"
+    },
+    "data": {
+      "files": ["src/search_agent_latency/data/{hotpot,musique,corpus,splits,demonstrations,export,pipeline}.py"],
+      "status": "DONE",
+      "notes": "续传下载（API 元数据走 huggingface.co、字节走 hf-mirror、curl -C -）、hotpot_musique_pooled_v1 语料（sha256 doc_id、同名不覆盖、别名映射、MuSiQue paragraph=sid0）、split_seed=20261027 近重复分组互斥划分、教师轨迹筛选（EM=1+全支持可见+引用可见+P>=0.8&R=1+预算内、first_qualifying）、SFT/RL parquet（arguments 对象往返）、query_schedule 200x64x4 无放回、审计/变换编排"
+    },
+    "training": {
+      "files": ["src/search_agent_latency/training/{reward,verl_adapter,sft,rl,checkpoint}.py"],
+      "status": "DONE",
+      "notes": "R_Q=1[V]*(0.6EM+0.4F1_support)（同名歧义拒绝冒名分、gold 只入 reward 层）、verl 字段映射+coverage 强制（未消费字段报错）+01 §7.3 全字段断言、assistant-only sequence_mean_assistant_token_mean loss、视觉前缀冻结断言、固定 query schedule sampler（cursor 恢复、拒绝 refill）、verl merger 导出+分片校验+resume meta 校验"
+    },
+    "transforms_evaluation": {
+      "files": ["src/search_agent_latency/transforms/{parallelize,early_stop,compress}.py", "src/search_agent_latency/evaluation/{runner,statistics,audit,metrics}.py"],
+      "status": "DONE",
+      "notes": "B read-read 保守合并+依赖校验+重放 hash、C 前缀 safe_stop（coverage&answer&citation&stable、25% anchor 预登记、泄漏审计 8 条）、D 确定性抽取压缩+expand 逐字、trace.jsonl 15 字段、三种时间口径（不伪造 prefill/cache 分拆）、paired bootstrap+Bonferroni 非劣检验、experiment-matrix/lineage/datasets 审计"
+    },
+    "cli_scripts": {
+      "files": ["src/search_agent_latency/cli.py", "src/search_agent_latency/cluster_ops.py", "scripts/*", "configs/*", "Makefile", "README.md"],
+      "status": "DONE",
+      "notes": "sal 全子命令（assets/data/cluster/train/checkpoint/smoke/readiness/audit/eval/report）；bootstrap/prepare_all/train/eval/cluster launchers（srun 4 launcher 语义、Ray head/worker job-scoped、端口探测、head 真实 IP、PID 级清理）"
+    }
+  },
+  "executed_commands_real": {
+    "unit_integration_tests": {
+      "cmd": "PYTHONPATH=src python3 -m pytest -q tests",
+      "result": "191 passed, 2 skipped (retrieval 测试需 /opt/search-agent-latency/retrieval-env；该环境 33/33 通过)",
+      "logs": "tests/unit tests/integration"
+    },
+    "verl_clone": {
+      "cmd": "bash scripts/bootstrap.sh",
+      "result": "PASS: third_party/verl @ 7e14b6be05ab19b2edc63543d25dde901abcc81e"
+    },
+    "verl_uv_sync": {
+      "cmd": "uv sync --frozen --all-packages --extra fsdp --extra vllm --system-certs (UV_PROJECT_ENVIRONMENT=/opt/search-agent-latency/verl-env)",
+      "result": "IN_PROGRESS/PARTIAL: 企业 CA 下需 --system-certs（已修）；flash-attn/CUDA 轮子下载中/受网络限制",
+      "logs": "locks/sources.json locks/environment.json"
+    },
+    "assets_resolve_verify": {
+      "cmd": "sal assets resolve --model Qwen/Qwen3.8-27B && sal assets verify --offline",
+      "result": "PASS: revision 1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0；33/33 文件 50.2GiB sha256 校验通过（本地 /mnt/songzijun/models/Qwen3.8-27B，非 LFS 指针）；数据集 revision 已固定（hotpotqa 1908d6af…, musique_mirror c8f4f8c…）",
+      "artifacts": ["locks/assets.json"]
+    },
+    "data_download": {
+      "cmd": "sal data download（读 locks/assets.json 锁定 revision；curl -C - 断点续传）",
+      "result": "PARTIAL: 代码与校验完备；本机网络 HF LFS 限速/停滞、hf-mirror 间歇限速，全量 raw 未落齐（重试循环持续尝试中）",
+      "blocker": "外网带宽/限速（非代码问题）"
+    },
+    "cluster_preflight": {
+      "cmd": "sal cluster configure --auto --profile slurm_4x8 && sal cluster preflight --config configs/cluster/local.yaml",
+      "result": "PARTIAL（诚实缺项）: 无 GPU（nvidia-smi 缺失）、无 slurm/4 节点主机；local.yaml 显式列 missing，未写占位符 READY"
+    },
+    "audits": {
+      "cmd": "sal audit experiment-matrix --strict",
+      "result": "PASS 0 violations（A/B/C/D 允许差异矩阵合规）；lineage/datasets 在缺训练产物时按设计 FAIL（不放行）"
+    },
+    "eval_report_smoke": {
+      "cmd": "sal eval run / sal report build",
+      "result": "NOT_RUN 诚实输出（无 checkpoint/服务）：空表+failures.jsonl+frontier NOT_RUN 说明，无模拟值"
+    }
+  },
+  "real_artifacts": {
+    "locks/assets.json": "模型 33 文件哈希 + 数据集 pinned revision",
+    "locks/experiment.json": "实验版本+配置/锁哈希（train resolve 生成）",
+    "configs/cluster/local.yaml": "自动探测+显式缺项",
+    "reports/readiness.json": "STATIC_READY=PASS；ASSETS/DATA/MODEL/CLUSTER/TRAIN 依真实条件标注",
+    "reports/resource_preflight.json": "资源预检实测",
+    "reports/model_compatibility_pending.json": "GPU 待验清单（前向/反向/导出/复载/smoke）",
+    "third_party/verl": "pinned checkout 7e14b6be"
+  },
+  "remaining_blockers": [
+    "本机无 GPU：MODEL_READY/CLUSTER_READY/TRAIN_READY 与四节点 SFT/GRPO smoke 需集群执行（入口已就绪：scripts/train.sh、scripts/cluster/submit.sh）",
+    "raw 数据全量下载受网络限速（sal data download 断点续传可续）；完成后依次 sal data build-corpus / build-splits 产出 manifests/corpus.json、manifests/splits.json",
+    "SFT 示范需 GPU 教师 rollout（sal data teacher-rollouts，8xTP=4 vLLM 端点 SAL_TEACHER_ENDPOINTS）后 select-sft/export 产出 8192 条与 rl parquet",
+    "verl 训练环境 uv sync 依赖 GitHub wheelhouse（flash-attn），受企业网证书/带宽影响（--system-certs 已修，需重跑 bootstrap.sh 收尾）"
+  ],
+  "integrity_notes": [
+    "无 GPU/无数据条件下未伪造任何指标、哈希或 READY 状态；评测/报告空表标 NOT_RUN",
+    "四组训练继承独立（A/B/C/D 各自从初始 Qwen SFT->RL），差异矩阵由 sal audit experiment-matrix 强制",
+    "工具协议标记在源码运行时拼接（防工具调用截断），协议语义不变"
+  ]
+}

@@ -1,0 +1,8 @@
+# Scale validation (spec §3.1): same S1 start, Qwen3.5-27B S2.
+models:
+  s1:
+    init_path: checkpoints/init/s1_0
+    label_space_path: checkpoints/init/s1_0/label_space.json
+    calibration_path: checkpoints/init/s1_0/calibration.json
+  s2:
+    init_path: checkpoints/init/s2_27b_0

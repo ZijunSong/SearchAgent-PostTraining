@@ -1,0 +1,51 @@
+jobName: yewu-exp-B-rl-export-r7-1n0g-20261104-r3
+description: B-RL r7 200-ckpt 导出 r3（r1 缺 ray/r2 缺 omegaconf/r2-retry 5 次装包段静默失败——pip
+  错误被 tail+||true 吞。r3=装包段 fail-loud（无 || true），core deps 与 vllm 分步装+分步日志，import 探测打印
+  MISSING 明细）。产物 OUT/export_rl_r7。B-eval r2=hesis 的 rl 等待门 120min 兜着。
+accessType: PRIVATE
+imageConfig:
+  imageUrl: micr.cloud.mioffice.cn/songzijun/songzijun-cto:3050749-songzijun-cto
+  imageCommand: bash /mnt/songzijun/SearchAgent-PostTraining/search_agent_latency/scripts/cluster/cloudml_export_r7.sh
+modelUri: ''
+juiceFsMountConfigs:
+- volume: songzijun
+  juiceFsCluster: bj9-cloudml
+  subPath: /
+  mountPath: /mnt/songzijun
+  readOnly: false
+envConfigs:
+- key: OUT
+  value: /mnt/songzijun/outputs/searchagent-latency-B-seed1
+- key: PYTHONUNBUFFERED
+  value: '1'
+queueId: '2334'
+priority: 8
+preemptible: false
+framework: pytorch
+resourceConfigs:
+- nodeRole: worker
+  nodeNumber: 1
+  perNodeResourceSpec:
+    resourcePriority: GUARANTEED_PUBLIC
+    resourceName: cloudml.cputype1-108.1-8
+    resourceNumber: 8
+enableTensorboard: false
+enableMetrics: false
+retryConfig:
+  enableRetry: true
+  maxRetryTimes: 5
+  policySets:
+  - JobFailed
+rdma: false
+diagOptions:
+- name: HangDetection
+  enable: false
+alertConfig:
+  enableAlert: true
+  alertItems:
+  - alertConditions:
+    - FAILED
+    alertLevel: P2
+    alertReceivers:
+      persons:
+      - songzijun

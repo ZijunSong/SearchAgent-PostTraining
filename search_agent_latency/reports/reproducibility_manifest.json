@@ -1,0 +1,28 @@
+{
+  "generated_at": "2026-10-27T14:22:20.449674",
+  "host": "de-50749-0830185143-ut19x-0830185149-846cdd44df-97tqs-rc",
+  "code_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "preregistered": {
+    "bootstrap_seed": 20261027,
+    "bootstrap_resamples": 10000,
+    "family_alpha": 0.05,
+    "n_tests": 6,
+    "one_sided_confidence": 0.9916666666666667,
+    "noninferiority_margin_pp": -1.0,
+    "margin_note": "非劣界只能表述为在预设 1pp 容差内非劣，不是绝对无损"
+  },
+  "experiments": [
+    "A",
+    "B",
+    "C",
+    "D"
+  ],
+  "input_records_status": {
+    "A": "NOT_RUN",
+    "B": "NOT_RUN",
+    "C": "NOT_RUN",
+    "D": "NOT_RUN"
+  },
+  "reports_status": "NOT_RUN",
+  "note": "本研究默认固定 pooled-corpus 搜索；Web 场景需单独验证（05 §11）"
+}

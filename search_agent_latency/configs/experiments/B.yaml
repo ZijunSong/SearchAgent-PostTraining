@@ -1,0 +1,16 @@
+# 实验 B：A + 并行调用学习与执行（每回合最多 2 次并发工具；预算与 A 相同）
+experiment: B
+agent:
+  max_calls_per_turn: 2
+  executor: parallel
+  observation_mode: standard
+  tools: [search, read]
+sft:
+  data_view: B
+rl:
+  data_view: B
+runtime:
+  observation_mode: standard
+  executor: parallel
+  max_calls_per_turn: 2
+  max_concurrency_per_episode: 2

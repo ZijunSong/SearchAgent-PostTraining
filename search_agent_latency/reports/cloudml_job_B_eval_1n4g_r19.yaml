@@ -1,0 +1,46 @@
+jobName: yewu-exp-searchagent-B-eval-1n4g-20261107-r19
+description: B-eval-r19（parser 干扰终局修复）：r18 实锤 serve 端 --tool-call-parser qwen3coder
+  间歇 ValueError（substring not found）→ <tool_call> 被解析成结构化 tool_calls、content 变空 →
+  runner 文本协议 no_calls → sft 910/rl 817 protocol_error。且 driver 不发 tool_choice → serve
+  端 flag 本就不需要（400 真因是 tool_choice=auto）。r19=entry 去掉两 flag：content 保留完整 XML 文本，runner
+  文本协议自行解析——与训练 rollout 读取路径一致。counter/竞态/形状修复保持。
+accessType: PRIVATE
+imageConfig:
+  imageUrl: micr.cloud.mioffice.cn/songzijun/songzijun-cto:3050749-songzijun-cto
+  imageCommand: bash /mnt/songzijun/SearchAgent-PostTraining/search_agent_latency/scripts/cluster/cloudml_entry_B_eval.sh
+juiceFsMountConfigs:
+- volume: songzijun
+  juiceFsCluster: bj9-cloudml
+  subPath: /
+  mountPath: /mnt/songzijun
+  readOnly: false
+envConfigs:
+- key: PYTHONUNBUFFERED
+  value: '1'
+queueId: '2334'
+priority: 8
+preemptible: false
+framework: pytorch
+resourceConfigs:
+- nodeRole: worker
+  nodeNumber: 1
+  perNodeResourceSpec:
+    resourcePriority: GUARANTEED_PUBLIC
+    resourceName: cloudml.ng1gm402-8-8.20-224
+    resourceNumber: 8
+retryConfig:
+  enableRetry: true
+  maxRetryTimes: 10
+  policySets:
+  - JobFailed
+enableTensorboard: false
+enableMetrics: false
+alertConfig:
+  enableAlert: true
+  alertItems:
+  - alertConditions:
+    - FAILED
+    alertLevel: P2
+    alertReceivers:
+      persons:
+      - songzijun

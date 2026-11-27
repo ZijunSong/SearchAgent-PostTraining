@@ -1,0 +1,17 @@
+{
+  "kind": "demo_stub",
+  "corpus_id": "demo_stub",
+  "blocks": [
+    {
+      "dataset": "demo",
+      "split": "heldout_eval",
+      "file": "data/demo/demo_heldout.jsonl",
+      "corpus_id": "demo_stub",
+      "n_records": 8,
+      "quota_requested": null,
+      "quota_unmet": false,
+      "overflow_dropped": 0,
+      "invalid_records_dropped": 0
+    }
+  ]
+}

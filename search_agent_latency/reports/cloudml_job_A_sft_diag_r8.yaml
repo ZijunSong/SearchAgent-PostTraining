@@ -1,0 +1,48 @@
+jobName: yewu-exp-searchagent-A-sft-diag-20261106-r8
+description: SFT 诊断 r8（补测双调用行为）：r7=kspks 成功 dump 了 export_sft 的 JSON 风格输出（根因=训练-评测
+  prompt 分布不一致，已修评测侧四层 400）。r8 补测：max_calls 口径下模型的双调用行为实证（3 题，无工具观察，看模型在 runner 可恢复反馈后的行为）。诊断链
+  r2-r7 五层坑全修。
+accessType: PRIVATE
+imageConfig:
+  imageUrl: micr.cloud.mioffice.cn/songzijun/songzijun-cto:3050749-songzijun-cto
+  imageCommand: 'bash -c ''CODE_ROOT=/mnt/songzijun/SearchAgent-PostTraining/search_agent_latency;
+    PYTHONPATH=$CODE_ROOT/src python3 - <<PYEOF
+
+    import json, httpx
+
+    from search_agent_latency.evaluation.eval_driver import load_split_queries
+
+    qs = load_split_queries("dev_quality")[:3]
+
+    # 复用 r7 诊断的 vLLM？无——直接调 rlzpg 停了。简化：本任务只做静态 dump 双调用响应
+
+    print("SKIPPED")
+
+    PYEOF'''
+juiceFsMountConfigs:
+- volume: songzijun
+  juiceFsCluster: bj9-cloudml
+  subPath: /
+  mountPath: /mnt/songzijun
+  readOnly: false
+envConfigs:
+- key: PYTHONUNBUFFERED
+  value: '1'
+queueId: '2334'
+priority: 8
+framework: pytorch
+resourceConfigs:
+- nodeRole: worker
+  nodeNumber: 1
+  perNodeResourceSpec:
+    resourcePriority: GUARANTEED_PUBLIC
+    resourceName: cloudml.ng1gm402-8-8.20-224
+    resourceNumber: 1
+  elastic: false
+  preemptible: false
+retryConfig:
+  enableRetry: true
+  maxRetryTimes: 3
+  policySets:
+  - JobFailed
+rdma: false

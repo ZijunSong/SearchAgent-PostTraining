@@ -1,0 +1,22 @@
+{
+  "model_repo": "Qwen/Qwen3.8-27B",
+  "model_local_dir": "/mnt/songzijun/models/Qwen3.8-27B",
+  "architectures": [
+    "Qwen3_5ForConditionalGeneration"
+  ],
+  "model_type": "qwen3_5",
+  "layer_types": "mixed linear_attention + full_attention (see config.json)",
+  "verified": {
+    "tokenizer_and_chat_template": "PASS (roundtrip tests with real tokenizer)",
+    "files_present_non_lfs": "PASS (18/18 safetensors shards)"
+  },
+  "pending_gpu_checks": [
+    "BF16 forward on real Qwen3.8-27B",
+    "backward: loss finite, language params change, visual params frozen",
+    "FSDP2 4x8 SFT smoke (2 optimizer updates) + reload",
+    "GRPO smoke (2 iterations, 32 trajectories) + vLLM weight sync check",
+    "checkpoint export via verl model merger + independent reload",
+    "attention/DeltaNet backend actual value under training stack"
+  ],
+  "note": "无 GPU 环境只能完成静态/模板/数据层验证；上列项在集群执行后更新"
+}

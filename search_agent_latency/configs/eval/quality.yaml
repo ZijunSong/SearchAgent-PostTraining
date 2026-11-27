@@ -1,0 +1,12 @@
+# 质量评测配置（05 §6）：greedy，四组一致
+profile: quality
+datasets: [hotpot_eval, musique_eval]
+temperature: 0.0
+top_p: 1.0
+max_calls_per_turn: null          # null = 继承实验配置
+observation_mode: null            # null = 继承实验配置；机制对照时显式覆盖
+metrics:
+  hotpot: [answer_em, answer_f1, sf_precision, sf_recall, sf_f1, joint, grounded_success]
+  musique: [answer_em, answer_f1, paragraph_support]
+subsets: [bridge, comparison, official_difficulty, a_long_trajectory]
+checkpoints: [initial, sft_final, rl_final]

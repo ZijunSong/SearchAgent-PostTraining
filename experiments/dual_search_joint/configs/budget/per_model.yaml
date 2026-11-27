@@ -1,0 +1,6 @@
+# Protocol P (§12.1): align per-model task training opportunities.
+# N = Q*G*outer_iterations episodes collected per training arm.
+budget:
+  protocol: per_model
+  description: each trained model updates on N complete task trajectories;
+    A3 = 2N collected (N per component), same N updates per model

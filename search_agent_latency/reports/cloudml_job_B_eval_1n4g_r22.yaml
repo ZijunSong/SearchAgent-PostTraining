@@ -1,0 +1,46 @@
+jobName: yewu-exp-searchagent-B-eval-1n4g-20261107-r22
+description: B-eval-r22（第 16 层终局修复）：r21 dump 实锤 sft 输出完全合法的 qwen3_coder XML（calls=2/轮）但
+  0 次 tool_end——**eval_driver 硬编码 experiment='A'（max_calls_per_turn=1/serial），而 B
+  契约是 2/parallel**→ sft 每轮发 2 调用 > 1 上限 → too_many_calls 错误反馈 13 轮 → protocol_error。修=eval_driver
+  加 --experiment 参数（resolve_experiment 读 agent.max_calls_per_turn），entry 传 --experiment
+  B。恢复全模型。B 契约真正生效：sft/rl 的并行调用终于被执行。
+accessType: PRIVATE
+imageConfig:
+  imageUrl: micr.cloud.mioffice.cn/songzijun/songzijun-cto:3050749-songzijun-cto
+  imageCommand: bash /mnt/songzijun/SearchAgent-PostTraining/search_agent_latency/scripts/cluster/cloudml_entry_B_eval.sh
+juiceFsMountConfigs:
+- volume: songzijun
+  juiceFsCluster: bj9-cloudml
+  subPath: /
+  mountPath: /mnt/songzijun
+  readOnly: false
+envConfigs:
+- key: PYTHONUNBUFFERED
+  value: '1'
+queueId: '2334'
+priority: 8
+preemptible: false
+framework: pytorch
+resourceConfigs:
+- nodeRole: worker
+  nodeNumber: 1
+  perNodeResourceSpec:
+    resourcePriority: GUARANTEED_PUBLIC
+    resourceName: cloudml.ng1gm402-8-8.20-224
+    resourceNumber: 8
+retryConfig:
+  enableRetry: true
+  maxRetryTimes: 10
+  policySets:
+  - JobFailed
+enableTensorboard: false
+enableMetrics: false
+alertConfig:
+  enableAlert: true
+  alertItems:
+  - alertConditions:
+    - FAILED
+    alertLevel: P2
+    alertReceivers:
+      persons:
+      - songzijun

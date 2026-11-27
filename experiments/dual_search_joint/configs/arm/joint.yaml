@@ -1,0 +1,6 @@
+# A4 joint: both policies train under one coordinator (spec §9).
+experiment:
+  arm: joint
+training:
+  train_s1: true
+  train_s2: true

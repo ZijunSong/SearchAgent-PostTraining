@@ -1,0 +1,10 @@
+# D 覆盖层（指南 §13.3）：C 策略上使用同一离线/在线压缩器
+schema_version: abcd16_v1
+experiment: D
+contract:
+  early_exit: true
+  compression: extractive_v1
+data:
+  sft_variant: evidence_prefix_compressed_v1
+compression:
+  mode: extractive_v1

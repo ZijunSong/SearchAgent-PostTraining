@@ -1,0 +1,41 @@
+{
+  "protocol_revision": "v1",
+  "arm": "joint",
+  "stages": [
+    {
+      "stage": "readout",
+      "ok": true,
+      "prob_sum_a": 0.9999999999999999,
+      "prob_sum_b": 1.0,
+      "full_vocab_invariant": true
+    },
+    {
+      "stage": "replay",
+      "ok": true,
+      "ok_s1_replay": true,
+      "s1_initial_ratio": 1.0,
+      "s2_backend_delta": "NOT_RUN (needs real vLLM engine; measure on 32-128 real short calls and pre-register thresholds per §17.1)"
+    },
+    {
+      "stage": "freeze",
+      "ok": true,
+      "detail": "coordinator skips optimizer creation for untrained roles; full hash-across-steps check runs in tests and on GPU runs"
+    },
+    {
+      "stage": "gradient",
+      "ok": true,
+      "s1_rows": 1,
+      "s2_rows": 1,
+      "note": "full A1/A2/A4 parameter-change check in tests/ on torch machines"
+    },
+    {
+      "stage": "sync",
+      "ok": true,
+      "pair_committed": true,
+      "version_gate_rejects_stale": true,
+      "resume_next_iteration": 1
+    }
+  ],
+  "all_ok": true,
+  "note": "stub-level smoke; GPU/real-model stages stay NOT_RUN until the cluster run (§18 M0-M2 acceptance)"
+}

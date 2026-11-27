@@ -1,0 +1,29 @@
+# ---- 大体积产物：模型权重 / 语料 / 训练 runs / 二进制 wheel（不进 git） ----
+search_agent_latency/artifacts/
+
+# ---- vendored 第三方框架 verl 的 git 历史（源码保留，历史排除） ----
+search_agent_latency/third_party/verl/.git/
+
+# ---- 运行时锁与临时 ----
+search_agent_latency/locks/
+*.log
+
+# ---- Python 缓存/构建 ----
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.venv/
+build/
+dist/
+
+# ---- 编辑器/系统 ----
+.vscode/
+.idea/
+.DS_Store
+
+# ---- 异常残留目录（空目录，git 本就不跟踪，保险起见显式排除） ----
+JuiceFS拷贝时长*

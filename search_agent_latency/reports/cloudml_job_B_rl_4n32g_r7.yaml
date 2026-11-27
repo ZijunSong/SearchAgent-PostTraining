@@ -1,0 +1,60 @@
+jobName: yewu-exp-searchagent-B-rl-4n32g-20261104-r7
+description: B-rl-4n32g-r7（r6=ywd9x 已推进到 global_step 195/200 接近完成，但 save_freq 曾为 -1——中途
+  gang 拆除会丢全部进度（at2/3 已吃过亏）。本任务为带中间 ckpt 的保险跑：verl_adapter 已强制 trainer.save_freq=50（50/100/150/200
+  四个 ckpt 落盘，末步强制保留）。与 r6 并行会撞同一 OUT/checkpoints 目录——提交后立即停 r6（其 step200 在望，若先完成则本任务作为
+  ckpt 保险验证跑）。幂等 hydra+三补丁同款。GRPO 200 it，4node32gpu，export_sft 起训。
+accessType: PRIVATE
+imageConfig:
+  imageUrl: micr.cloud.mioffice.cn/songzijun/songzijun-cto:3050749-songzijun-cto
+  imageCommand: bash /mnt/songzijun/SearchAgent-PostTraining/search_agent_latency/scripts/cluster/cloudml_entry_A.sh
+modelUri: ''
+juiceFsMountConfigs:
+- volume: songzijun
+  juiceFsCluster: bj9-cloudml
+  subPath: /
+  mountPath: /mnt/songzijun
+  readOnly: false
+envConfigs:
+- key: OUT
+  value: /mnt/songzijun/outputs/searchagent-latency-B-seed1
+- key: SAL_EXPERIMENT
+  value: B
+- key: PYTHONUNBUFFERED
+  value: '1'
+- key: SAL_STAGES
+  value: rl
+- key: SAL_NNODES
+  value: '4'
+queueId: '2334'
+priority: 8
+preemptible: false
+framework: pytorch
+resourceConfigs:
+- nodeRole: worker
+  nodeNumber: 4
+  perNodeResourceSpec:
+    resourcePriority: GUARANTEED_PUBLIC
+    resourceName: cloudml.ng1gm402-8-8.20-224
+    resourceNumber: 8
+  elastic: false
+  preemptible: false
+enableTensorboard: false
+enableMetrics: false
+retryConfig:
+  enableRetry: true
+  maxRetryTimes: 20
+  policySets:
+  - JobFailed
+rdma: true
+diagOptions:
+- name: HangDetection
+  enable: false
+alertConfig:
+  enableAlert: true
+  alertItems:
+  - alertConditions:
+    - FAILED
+    alertLevel: P2
+    alertReceivers:
+      persons:
+      - songzijun

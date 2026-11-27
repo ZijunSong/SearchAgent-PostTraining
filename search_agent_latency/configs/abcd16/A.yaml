@@ -1,0 +1,8 @@
+# A 覆盖层（指南 §13.3）：严格单调用，不覆写原始 A 语义
+schema_version: abcd16_v1
+experiment: A
+contract:
+  max_calls_per_turn: 1
+  parallel_independent_calls: false
+  early_exit: false
+  compression: none

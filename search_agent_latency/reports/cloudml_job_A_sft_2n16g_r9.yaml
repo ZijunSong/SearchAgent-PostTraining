@@ -1,0 +1,61 @@
+jobName: yewu-exp-searchagent-A-sft-2n16g-20261102-r9
+description: A-sft-2n16g-r9（r8=qguxa 根因已修：pad_mode 口径错——SAL REQUIRED_SFT_FIELDS/common.yaml
+  锁 'data.pad_mode=right'，但锁定 verl FSDP engine 只支持 NO_PADDING（transformer_impl.py:1178
+  assert），6 attempt 24 次同一断言全灭。修 common.yaml:106 + verl_adapter.py:73 两处 right→no_padding（dataset
+  白名单/collator/SAL loss 分支均原生支持，loss sequence_mean_assistant_token_mean 本就按 nested/NO_PADDING
+  设计）。284 单测绿。r7 模板修复已验证穿到 train_batch。SAL_STAGES=sft，RL 另提。16卡=SAL_NNODES=2，fsdp_size=16。
+accessType: PRIVATE
+imageConfig:
+  imageUrl: micr.cloud.mioffice.cn/songzijun/songzijun-cto:3050749-songzijun-cto
+  imageCommand: bash /mnt/songzijun/SearchAgent-PostTraining/search_agent_latency/scripts/cluster/cloudml_entry_A.sh
+modelUri: ''
+juiceFsMountConfigs:
+- volume: songzijun
+  juiceFsCluster: bj9-cloudml
+  subPath: /
+  mountPath: /mnt/songzijun
+  readOnly: false
+envConfigs:
+- key: OUT
+  value: /mnt/songzijun/outputs/searchagent-latency-A-seed1
+- key: SAL_EXPERIMENT
+  value: A
+- key: PYTHONUNBUFFERED
+  value: '1'
+- key: SAL_STAGES
+  value: sft
+- key: SAL_NNODES
+  value: '2'
+queueId: '2334'
+priority: 5
+preemptible: false
+framework: pytorch
+resourceConfigs:
+- nodeRole: worker
+  nodeNumber: 2
+  perNodeResourceSpec:
+    resourcePriority: GUARANTEED_PUBLIC
+    resourceName: cloudml.ng1gm402-8-8.20-224
+    resourceNumber: 8
+  elastic: false
+  preemptible: false
+enableTensorboard: false
+enableMetrics: false
+retryConfig:
+  enableRetry: true
+  maxRetryTimes: 10
+  policySets:
+  - JobFailed
+rdma: true
+diagOptions:
+- name: HangDetection
+  enable: false
+alertConfig:
+  enableAlert: true
+  alertItems:
+  - alertConditions:
+    - FAILED
+    alertLevel: P2
+    alertReceivers:
+      persons:
+      - songzijun

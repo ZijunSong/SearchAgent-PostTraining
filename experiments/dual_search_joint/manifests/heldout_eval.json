@@ -1,0 +1,46 @@
+{
+  "manifest_type": "heldout_eval",
+  "protocol_revision": "v1",
+  "corpus_id": "hotpot_musique_pooled_v1",
+  "corpus_manifest_sha256": "ef76bb153fdb5d17ba41e644651328938021689d5e46784aea709d190806abbd",
+  "labels_source": "/mnt/songzijun/SearchAgent-PostTraining/search_agent_latency/artifacts/data/corpus/private_labels/labels.jsonl",
+  "labels_sha256": "804ed98e8a82e91850f50b07212aa5c45a3324517ec806df8f0f74ea52bf6502",
+  "sample_seed": 1729,
+  "selection_rule": "random.Random(seed).sample over question-hash-deduped rows, sorted by query_id",
+  "overlap_note": "benchmark-derived corpus: corpus documents were built from the same underlying datasets (hotpotqa train+distractor pool, musique dev); eval questions were excluded from upstream TRAINING pools, but corpus text may overlap eval evidence passages. Recorded per spec §4.4; not claimed leak-free.",
+  "blocks": [
+    {
+      "dataset": "hotpotqa",
+      "split": "validation",
+      "file": "manifests/heldout_eval_shards/hotpotqa_validation.jsonl",
+      "n_records": 1000,
+      "quota_requested": 1000,
+      "quota_unmet": false,
+      "sha256": "e701f2eaa8e550464dc0c16e8ffdcdb4ab7fcd97b2a41a726cdab08803169249"
+    },
+    {
+      "dataset": "musique",
+      "split": "dev",
+      "file": "manifests/heldout_eval_shards/musique_dev.jsonl",
+      "n_records": 1000,
+      "quota_requested": 1000,
+      "quota_unmet": false,
+      "sha256": "d6ff5fedd4d5765301f08bd7018e5579a6657865cc6042c0c1f6c9e57b468051"
+    }
+  ],
+  "audit": {
+    "skipped_bad_rows": 0,
+    "datasets": {
+      "hotpotqa/validation": {
+        "source_rows": 7405,
+        "unique_after_hash_dedup": 7405,
+        "sampled": 1000
+      },
+      "musique/dev": {
+        "source_rows": 2417,
+        "unique_after_hash_dedup": 2411,
+        "sampled": 1000
+      }
+    }
+  }
+}

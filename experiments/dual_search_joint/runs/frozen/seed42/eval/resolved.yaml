@@ -1,0 +1,110 @@
+experiment:
+  name: dual_search_joint_v1
+  seed: 42
+  protocol_revision: v1
+  arm: frozen
+  budget_protocol: per_model
+models:
+  s1:
+    init_path: /mnt/songzijun/models/Qwen3.5-9B
+    tokenizer_path: checkpoints/init/s1_0
+    label_space_path: checkpoints/init/s1_0/label_space.json
+    calibration_path: checkpoints/init/s1_0/calibration.json
+    lora_rank: 16
+    lora_alpha: 32
+    lora_dropout: 0.0
+    learning_rate: 2.0e-06
+  s2:
+    init_path: /mnt/songzijun/models/Qwen3.5-9B
+    tokenizer_path: checkpoints/init/s2_0
+    lora_rank: 16
+    lora_alpha: 32
+    lora_dropout: 0.0
+    learning_rate: 1.0e-06
+    thinking: false
+data:
+  train_manifest: manifests/train.json
+  dev_manifest: manifests/dev.json
+  eval_manifest: manifests/heldout_eval.json
+  shuffle_seed: 1729
+  prepared_dir: data/prepared
+data_plan:
+  sources: []
+  train_quota: 10000
+  dev_quota: 512
+  heldout_quota: 1000
+environment:
+  retriever_url: http://127.0.0.1:8790
+  retriever_kind: sal_http
+  offline_corpus_path: null
+  corpus_manifest: manifests/corpus.json
+  corpus_id: wiki_snapshot_locked
+  corpus_revision: hotpot_musique_pooled_v1_bm25s0.3.15
+  retrieval_top_k: 5
+  max_keep_docs: 3
+  max_search_calls: 6
+  max_s1_input_tokens: 2048
+  max_s2_context_tokens: 16384
+  max_s2_generated_tokens_total: 8192
+  max_query_generated_tokens: 1024
+  reserve_final_generated_tokens: 1024
+  confidence_delegation: false
+  all_drop_fallback: retriever_first
+  history_truncation: deterministic_oldest_evidence_first
+  retrieval_timeout_s: 30.0
+sampling:
+  s1:
+    mode: categorical
+    temperature: 1.0
+  s2:
+    temperature: 1.0
+    top_p: 1.0
+    top_k: 0
+    repetition_penalty: 1.0
+  dropout_disabled: true
+training:
+  questions_per_outer_iteration: 8
+  group_size: 8
+  outer_iterations: 256
+  optimizer_minibatch_episodes: 16
+  ppo_passes: 1
+  clip_epsilon: 0.2
+  max_grad_norm: 1.0
+  weight_decay: 0.0
+  warmup_ratio: 0.05
+  scheduler: constant_after_warmup
+  s1_fixed_horizon: 36
+  s2_fixed_horizon: 8192
+  reference_kl_s1: 0.0
+  reference_kl_s2: 0.0
+  entropy_bonus_s1: 0.0
+  entropy_bonus_s2: 0.0
+  advantage_scope: original_question
+  advantage_std: population
+  advantage_epsilon: 1.0e-06
+  train_s1: false
+  train_s2: false
+  max_infra_retries: 3
+reward:
+  task_metric: alias_max_token_f1
+  invalid_model_output_score: 0.0
+  search_cost_weight: 0.05
+  generation_cost_weight: 0.02
+evaluation:
+  interval_outer_iterations: 32
+  checkpoint_selection: final
+  primary_s1_mode: argmax
+  primary_s2_mode: greedy
+  stochastic_repeats: 3
+  seeds:
+  - 42
+  - 43
+  - 44
+budget:
+  protocol: per_model
+  gpu_hours_target: null
+  N_episodes_per_model: null
+runtime:
+  mode: real
+resolved_arm_config: configs/arm/frozen.yaml
+resolved_base_config: configs/base.yaml

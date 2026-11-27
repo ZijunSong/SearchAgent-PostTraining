@@ -1,0 +1,45 @@
+jobName: yewu-exp-searchagent-B-eval-1n4g-20261107-r18
+description: 'B-eval-r18（12 层坑终局修复）：[tool-exec-error] 诊断行实锤 AttributeError: ''NoneType''
+  object has no attribute ''count''——eval_driver 从未构造 TokenCounter → ctx.counter=None
+  → render/compression 全链炸。r18=eval_driver 构造 get_token_counter(model_path) 并传入 run_eval（本机验证
+  counter+render 全链 OK）。此前 11 层修复（dict 解包/per-thread client/serve flag/跳过检测/并发）全部保持。'
+accessType: PRIVATE
+imageConfig:
+  imageUrl: micr.cloud.mioffice.cn/songzijun/songzijun-cto:3050749-songzijun-cto
+  imageCommand: bash /mnt/songzijun/SearchAgent-PostTraining/search_agent_latency/scripts/cluster/cloudml_entry_B_eval.sh
+juiceFsMountConfigs:
+- volume: songzijun
+  juiceFsCluster: bj9-cloudml
+  subPath: /
+  mountPath: /mnt/songzijun
+  readOnly: false
+envConfigs:
+- key: PYTHONUNBUFFERED
+  value: '1'
+queueId: '2334'
+priority: 8
+preemptible: false
+framework: pytorch
+resourceConfigs:
+- nodeRole: worker
+  nodeNumber: 1
+  perNodeResourceSpec:
+    resourcePriority: GUARANTEED_PUBLIC
+    resourceName: cloudml.ng1gm402-8-8.20-224
+    resourceNumber: 8
+retryConfig:
+  enableRetry: true
+  maxRetryTimes: 10
+  policySets:
+  - JobFailed
+enableTensorboard: false
+enableMetrics: false
+alertConfig:
+  enableAlert: true
+  alertItems:
+  - alertConditions:
+    - FAILED
+    alertLevel: P2
+    alertReceivers:
+      persons:
+      - songzijun

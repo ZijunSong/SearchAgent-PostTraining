@@ -1,0 +1,162 @@
+# configs/base.yaml — project top-level config (spec §11).
+# These YAMLs are converted by the project bridge to the locked upstream
+# (verl) config; they are NOT a complete verl.trainer.main_ppo parameter set.
+
+experiment:
+  name: dual_search_joint_v1
+  seed: 42
+  protocol_revision: v1.2  # 2026-11-07: binary_em three-level reward (1.1/0.1/0, no cost terms) + 2-epoch cadence; v1.1 was S2 call prompts + format example (2026-11-05)
+  arm: joint              # overridden by the arm config group
+  budget_protocol: per_model
+
+models:
+  s1:
+    init_path: checkpoints/init/s1_0
+    tokenizer_path: checkpoints/init/s1_0
+    label_space_path: checkpoints/init/s1_0/label_space.json
+    calibration_path: checkpoints/init/s1_0/calibration.json
+    lora_rank: 16
+    lora_alpha: 32
+    lora_dropout: 0.0
+    learning_rate: 0.000002
+  s2:
+    init_path: checkpoints/init/s2_0
+    tokenizer_path: checkpoints/init/s2_0
+    lora_rank: 16
+    lora_alpha: 32
+    lora_dropout: 0.0
+    learning_rate: 0.000001
+    thinking: true
+
+data:
+  train_manifest: manifests/train.json
+  dev_manifest: manifests/dev.json
+  eval_manifest: manifests/heldout_eval.json
+  shuffle_seed: 1729
+  prepared_dir: data/prepared
+
+data_plan:
+  # Quotas are suggestions recorded at manifest time (spec §4.1); shortfalls
+  # are flagged quota_unmet=true, never papered over by duplication.
+  sources: []             # filled by data/prepare from downloaded raw files
+  train_quota: 10000
+  dev_quota: 512
+  heldout_quota: 1000
+
+environment:
+  retriever_url: http://127.0.0.1:8000
+  retriever_kind: http            # http | offline_corpus (smoke/tests only)
+  offline_corpus_path: null
+  corpus_manifest: manifests/corpus.json
+  corpus_id: wiki_snapshot_locked
+  corpus_revision: RESOLVE_ON_PREPARE   # locked at data preparation time
+  retrieval_top_k: 5
+  max_keep_docs: 3
+  max_search_calls: 6
+  max_s1_input_tokens: 2048
+  max_s2_context_tokens: 16384
+  max_s2_generated_tokens_total: 8192
+  max_query_generated_tokens: 1024
+  reserve_final_generated_tokens: 1024
+  confidence_delegation: false    # SearchJev delegation deliberately OFF (§0)
+  all_drop_fallback: retriever_first
+  history_truncation: deterministic_oldest_evidence_first
+  retrieval_timeout_s: 30.0
+
+sampling:
+  s1:
+    mode: categorical
+    temperature: 1.0
+  s2:
+    temperature: 1.0
+    top_p: 1.0
+    top_k: 0
+    repetition_penalty: 1.0
+  dropout_disabled: true
+
+training:
+  questions_per_outer_iteration: 8
+  group_size: 8
+  outer_iterations: 256
+  # checkpoint interval: committed pair checkpoints every N outer iterations
+  # (train.py reads THIS key; the evaluation.interval_outer_iterations below is
+  # the eval-time gate and must not silently backfill training cadence —
+  # A2-r9 known-issue 1: the fallback produced no intermediate checkpoints).
+  interval_outer_iterations: 100
+  optimizer_minibatch_episodes: 16
+  ppo_passes: 1
+  clip_epsilon: 0.2
+  max_grad_norm: 1.0
+  weight_decay: 0.0
+  warmup_ratio: 0.05
+  scheduler: constant_after_warmup
+  s1_fixed_horizon: 36
+  s2_fixed_horizon: 8192
+  reference_kl_s1: 0.0
+  reference_kl_s2: 0.0
+  entropy_bonus_s1: 0.0
+  entropy_bonus_s2: 0.0
+  advantage_scope: original_question
+  advantage_std: population
+  advantage_epsilon: 0.000001
+  train_s1: true
+  train_s2: true
+  max_infra_retries: 3
+
+reward:
+  # v1.2 protocol (2026-11-07): three-level binary-EM reward — 1.1 (format ok +
+  # answer correct) / 0.1 (format ok + answer wrong) / 0.0 (format failure).
+  # No cost terms: binary EM already removes the verbosity incentive, and the
+  # +1.1/+0.1 levels must stay exact. The v1.1 F1+cost formula remains
+  # selectable via task_metric=alias_max_token_f1 (env/reward.py).
+  task_metric: binary_em
+  invalid_model_output_score: 0.0
+  search_cost_weight: 0.05      # only used by the v1.1 alias_max_token_f1 path
+  generation_cost_weight: 0.02  # ditto
+
+evaluation:
+  interval_outer_iterations: 32
+  checkpoint_selection: final     # spec §12.4: final checkpoint for the main result
+  primary_s1_mode: argmax
+  primary_s2_mode: greedy
+  stochastic_repeats: 3
+  seeds: [42, 43, 44]
+
+budget:
+  protocol: per_model             # per_model | episodes | gpu_hours (§12)
+  gpu_hours_target: null
+  N_episodes_per_model: null      # filled after Q/G/outer_iterations resolved
+
+runtime:
+  # r22 (2026-11-24) 8-GPU utilization overhaul: parallelism knobs + device
+  # layout. All keys are ADDITIVE with defaults == the pre-r22 behavior, so
+  # old overrides (entry/resume) stay valid and flipping one key rolls back.
+  # r22b (2026-11-26, GPU 利用率实践): native vLLM DP for rollout — per the
+  # doc's §四.2 (parallel trajectories) and §三.1 (cards must earn their slot):
+  # DP=N engine cores own cuda:0..N-1; S1/trainer follow on the next cards.
+  # 1n8g layout: DP=4 → engines cuda:0-3 (util 0.85 each), S1 cuda:4,
+  # trainer cuda:5 (EXCLUSIVE — r19/r20 shared-card OOM era stays ended),
+  # cuda:6-7 spare. 6/8 cards carry real work; measured util gates further
+  # tuning (doc §四.3: judge by per-card-hour output, not util alone).
+  group_parallel: true            # Q groups collected concurrently (ordered gather; minibatch order preserved)
+  rollout_max_concurrency: 64     # episodes in flight across ALL groups (GroupCollector semaphore)
+  vllm_data_parallel_size: 1      # r22b: engine cores (1 = legacy single-engine behavior)
+  # r23 (2026-11-27, 8-card full-utilization profile) — all ADDITIVE with
+  # defaults == the exact pre-r23 behavior; flipping one key rolls back.
+  # s1_update_chunk_rows: rows per S1 forward/backward chunk (was hardcoded 4).
+  # s2_replay_row_batch: rows per S2 replay forward (1 = legacy per-row path;
+  # >1 uses left-padded batching + position_ids with an on-GPU logprob
+  # equivalence probe on the first batch — probe fail ⇒ permanent per-row
+  # fallback, so a mask/position bug can never silently corrupt gradients).
+  # s2_update_pipeline: run S2 minibatch updates on a background thread that
+  # overlaps the NEXT rollout (safe only because the rollout-side S2 engine is
+  # the frozen S2₀ — no weight sync ever reads the training LoRA mid-run).
+  s1_update_chunk_rows: 4
+  s2_replay_row_batch: 1
+  s2_update_pipeline: false
+  devices:
+    vllm: "cuda:0"                # S2 rollout vLLM engine (DP=1 anchor; DP>1 ignores)
+    s1: "cuda:1"                  # S1 frozen-side inference (A2) / trainable S1 (A1)
+    s2_trainer: "cuda:2"          # S2 replay trainer (fp32 base + RL LoRA)
+  vllm_gpu_memory_utilization_train: 0.45   # train purpose (shares pool budget with trainer historically)
+  vllm_gpu_memory_utilization_eval: 0.90

@@ -1,0 +1,39 @@
+jobName: yewu-exp-searchagent-A-reserve-20261107-r5
+description: A-reserve-r5（r4=u1mcy 二层定案：400 修后教师 TP=1 吞吐崩坏——单卡 27B 32 并发 每题 ~32min、GPU
+  util 低触发平台 90min 杀手。r5=**pip install ninja**（正解：r2 起 flashinfer JIT 全家桶的根修，一次性编译后缓存）+
+  教师回 **TP=8 单服务**（8 卡吞吐，无 max-num-seqs 限制）+ tool parser 双 flag 保持。全部 4 分片共享高吞吐端点。
+accessType: PRIVATE
+imageConfig:
+  imageUrl: micr.cloud.mioffice.cn/songzijun/songzijun-cto:3050749-songzijun-cto
+  imageCommand: bash /mnt/songzijun/SearchAgent-PostTraining/search_agent_latency/scripts/cluster/cloudml_entry_A_reserve.sh
+juiceFsMountConfigs:
+- volume: songzijun
+  juiceFsCluster: bj9-cloudml
+  subPath: /
+  mountPath: /mnt/songzijun
+  readOnly: false
+envConfigs:
+- key: OUT
+  value: /mnt/songzijun/outputs/searchagent-latency-A-reserve
+- key: SAL_RESERVE_LIMIT
+  value: '15000'
+- key: PYTHONUNBUFFERED
+  value: '1'
+queueId: '2334'
+priority: 5
+framework: pytorch
+resourceConfigs:
+- nodeRole: worker
+  nodeNumber: 1
+  perNodeResourceSpec:
+    resourcePriority: GUARANTEED_PUBLIC
+    resourceName: cloudml.ng1gm402-8-8.20-224
+    resourceNumber: 8
+  elastic: false
+  preemptible: false
+retryConfig:
+  enableRetry: true
+  maxRetryTimes: 10
+  policySets:
+  - JobFailed
+rdma: false

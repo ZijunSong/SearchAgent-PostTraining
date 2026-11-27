@@ -1,0 +1,40 @@
+jobName: yewu-exp-searchagent-A-sft-rl-4n32g-20261027
+description: 'search_agent_latency experiment A (01_A): Qwen3.8-27B 4node32gpu. Pipeline: data download -> corpus/index/splits -> teacher rollouts (frozen initial model, 2xTP=4 vLLM per node, shard rank/4) -> select-sft 8192 -> export -> SFT 128 updates (step 32/64/96/128 save) -> GRPO 200 iter (64x4, fixed schedule) -> export + A_readiness + quality eval. Output /mnt/songzijun/outputs/searchagent-latency-A-seed1. Entry scripts/cluster/cloudml_entry_A.sh (stage stamps under OUT/.stamps).'
+accessType: PRIVATE
+imageConfig:
+  imageUrl: micr.cloud.mioffice.cn/songzijun/songzijun-cto:3050749-songzijun-cto
+  imageCommand: bash /mnt/songzijun/SearchAgent-PostTraining/search_agent_latency/scripts/cluster/cloudml_entry_A.sh
+juiceFsMountConfigs:
+  - volume: songzijun
+    juiceFsCluster: bj9-cloudml
+    subPath: /
+    mountPath: /mnt/songzijun
+    readOnly: false
+envConfigs:
+  - key: OUT
+    value: /mnt/songzijun/outputs/searchagent-latency-A-seed1
+  - key: PYTHONUNBUFFERED
+    value: "1"
+queueId: "2334"
+priority: 8
+framework: pytorch
+resourceConfigs:
+  - nodeRole: worker
+    nodeNumber: 4
+    perNodeResourceSpec:
+      resourcePriority: GUARANTEED_PUBLIC
+      resourceName: cloudml.ng1gm402-8-8.20-224
+      resourceNumber: 8
+    elastic: false
+    preemptible: false
+rdma: true
+enableTensorboard: false
+enableMetrics: false
+retryConfig:
+  enableRetry: false
+  maxRetryTimes: 1
+  policySets:
+    - JobFailed
+diagOptions:
+  - name: HangDetection
+    enable: false

@@ -1,0 +1,46 @@
+jobName: yewu-exp-searchagent-B-eval-1n4g-20261106-r14
+description: B-eval-r14（tool_execution_error 终局修复）：①retrieval client 的 /search JSON
+  dict（{'query','top_k','results'}）被 runner 直接 list(dict)→render 炸 AttributeError（'str'
+  object has no attribute 'get'）——28954 次 tool_execution_error 的直接原因（叠加跨 loop 竞态）。修=runner
+  解包 resp['results'] + error dict 透传结构化 ToolError。本机真 server 全链验证：err_code=None、payload
+  标准渲染 ✓。②竞态修复（per-thread client）③latency 并发 8 ④serve flag 保持。
+accessType: PRIVATE
+imageConfig:
+  imageUrl: micr.cloud.mioffice.cn/songzijun/songzijun-cto:3050749-songzijun-cto
+  imageCommand: bash /mnt/songzijun/SearchAgent-PostTraining/search_agent_latency/scripts/cluster/cloudml_entry_B_eval.sh
+juiceFsMountConfigs:
+- volume: songzijun
+  juiceFsCluster: bj9-cloudml
+  subPath: /
+  mountPath: /mnt/songzijun
+  readOnly: false
+envConfigs:
+- key: PYTHONUNBUFFERED
+  value: '1'
+queueId: '2334'
+priority: 8
+preemptible: false
+framework: pytorch
+resourceConfigs:
+- nodeRole: worker
+  nodeNumber: 1
+  perNodeResourceSpec:
+    resourcePriority: GUARANTEED_PUBLIC
+    resourceName: cloudml.ng1gm402-8-8.20-224
+    resourceNumber: 8
+retryConfig:
+  enableRetry: true
+  maxRetryTimes: 10
+  policySets:
+  - JobFailed
+enableTensorboard: false
+enableMetrics: false
+alertConfig:
+  enableAlert: true
+  alertItems:
+  - alertConditions:
+    - FAILED
+    alertLevel: P2
+    alertReceivers:
+      persons:
+      - songzijun

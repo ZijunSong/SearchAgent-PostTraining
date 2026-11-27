@@ -1,0 +1,45 @@
+jobName: yewu-exp-searchagent-B-eval-1n4g-20261107-r20
+description: B-eval-r20（tools→400 的终局修复）：r19 去掉 serve parser 后 400 复发——实锤 vLLM 0.19.1
+  对「带 tools 且未显式 tool_choice」默认按 auto 校验（要求 serve 端开 enable-auto-tool-choice）。r20=driver
+  显式 tool_choice='none'：服务端不做结构化解析（<tool_call> XML 留在 content，runner 文本协议自解析）+ tools
+  保留（chat template 工具段照进，prompt 与训练一致）——两头都正确且规避 parser 间歇 ValueError。counter/竞态/形状/跳过检测修复全部保持。
+accessType: PRIVATE
+imageConfig:
+  imageUrl: micr.cloud.mioffice.cn/songzijun/songzijun-cto:3050749-songzijun-cto
+  imageCommand: bash /mnt/songzijun/SearchAgent-PostTraining/search_agent_latency/scripts/cluster/cloudml_entry_B_eval.sh
+juiceFsMountConfigs:
+- volume: songzijun
+  juiceFsCluster: bj9-cloudml
+  subPath: /
+  mountPath: /mnt/songzijun
+  readOnly: false
+envConfigs:
+- key: PYTHONUNBUFFERED
+  value: '1'
+queueId: '2334'
+priority: 8
+preemptible: false
+framework: pytorch
+resourceConfigs:
+- nodeRole: worker
+  nodeNumber: 1
+  perNodeResourceSpec:
+    resourcePriority: GUARANTEED_PUBLIC
+    resourceName: cloudml.ng1gm402-8-8.20-224
+    resourceNumber: 8
+retryConfig:
+  enableRetry: true
+  maxRetryTimes: 10
+  policySets:
+  - JobFailed
+enableTensorboard: false
+enableMetrics: false
+alertConfig:
+  enableAlert: true
+  alertItems:
+  - alertConditions:
+    - FAILED
+    alertLevel: P2
+    alertReceivers:
+      persons:
+      - songzijun

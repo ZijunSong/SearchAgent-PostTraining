@@ -1,0 +1,152 @@
+{
+  "generated_at": "2026-11-04T12:38:16.282712",
+  "host": "hd1-cloudml-g8gm402-k8s-slave03-20241031.kscn.idc.xiaomi.com",
+  "levels": {
+    "STATIC_READY": {
+      "status": "FAIL",
+      "unit_tests": "FAIL",
+      "unit_tail": "est_transform_c_to_d_view_products_and_path_ratios ______________\n\ntmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_transform_c_to_d_view_pro0')\n\n    def test_transform_c_to_d_view_products_and_path_ratios(tmp_path):\n        trajs = [c_row(\"qA\"), c_row(\"qB\", answer=\"x\", cite=(5,))]\n        golds = [gold(\"qA\"), gold(\"qB\", gold_support=[{\"doc_id\": \"d1\", \"sid\": 5}])]\n        src, dst, lp = _write_view(tmp_path, trajs, golds)\n        result = P.transform_c_to_d_view(src, dst, strict=True, labels_path=lp,\n                                         counter=FakeCounter(), compression_config=CFG)\n>       assert result[\"status\"] == \"PASS\", result.get(\"problems\")\nE       AssertionError: ['存在 FAILED 路径（模板/参数/重放 bug，按 04 §5.2 应修复后继续）']\nE       assert 'FAIL' == 'PASS'\nE         \nE         - PASS\nE         + FAIL\n\ntests/unit/test_data_pipeline_d_view.py:115: AssertionError\n=============================== warnings summary ===============================\n../../../../tmp/sal-verl-env/lib/python3.12/site-packages/ray/util/state/util.py:55\n  /tmp/sal-verl-env/lib/python3.12/site-packages/ray/util/state/util.py:55: DeprecationWarning: Ray state API is no longer experimental. Please import from `ray.util.state`. instead. Importing from `ray.experimental` will be deprecated in future releases. \n    warnings.warn(\n\ntests/unit/test_sft_dataset_qwen38_template.py::test_concat_equals_whole_render\n  /tmp/sal-verl-env/lib/python3.12/site-packages/transformers/utils/import_utils.py:1259: FutureWarning: `is_flash_attn_greater_or_equal_2_10` is deprecated and will be removed in v5.8. Please use `is_flash_attn_greater_or_equal(library_version='2.1.0')` instead if needed.\n    warnings.warn(\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n=========================== short test summary info ============================\nFAILED tests/unit/test_data_pipeline_d_view.py::test_transform_c_to_d_view_products_and_path_ratios\n1 failed, 296 passed, 2 warnings in 111.70s (0:01:51)\n",
+      "modules": [
+        {
+          "module": "config",
+          "status": "PASS"
+        },
+        {
+          "module": "protocols",
+          "status": "PASS"
+        },
+        {
+          "module": "utils",
+          "status": "PASS"
+        },
+        {
+          "module": "assets",
+          "status": "PASS"
+        },
+        {
+          "module": "data",
+          "status": "PASS"
+        },
+        {
+          "module": "retrieval",
+          "status": "PASS"
+        },
+        {
+          "module": "agent",
+          "status": "PASS"
+        },
+        {
+          "module": "training",
+          "status": "PASS"
+        },
+        {
+          "module": "transforms",
+          "status": "PASS"
+        },
+        {
+          "module": "evaluation",
+          "status": "PASS"
+        }
+      ]
+    },
+    "ASSETS_READY": {
+      "status": "PASS",
+      "missing": [],
+      "detail": {
+        "model": {
+          "model": {
+            "status": "PASS",
+            "checked_files": 33,
+            "expected_files": 33,
+            "hash_mode": "fast_cached",
+            "reused_cached_hashes": 0,
+            "problems": [],
+            "root": "/mnt/songzijun/models/Qwen3.8-27B",
+            "offline": true
+          },
+          "datasets": [],
+          "status": "PASS"
+        },
+        "hotpot": "present",
+        "musique": "present",
+        "corpus_index": "present"
+      }
+    },
+    "DATA_READY": {
+      "status": "NOT_RUN",
+      "detail": {
+        "manifests/splits.json": "present",
+        "manifests/corpus.json": "present",
+        "sft_train.parquet": {
+          "A": "present",
+          "B": "present",
+          "C": "missing",
+          "D": "missing"
+        },
+        "rl_train.parquet": "present",
+        "query_schedule.jsonl": "present"
+      }
+    },
+    "CLUSTER_READY": {
+      "status": "NOT_RUN",
+      "detail": {
+        "status": "NOT_RUN"
+      }
+    },
+    "MODEL_READY": {
+      "status": "NOT_RUN",
+      "reason": "Qwen3.8-27B 前向/反向/导出/复载需真实 GPU；本机预检结果见 CLUSTER_READY"
+    },
+    "TRAIN_READY": {
+      "status": "NOT_RUN",
+      "reason": "四节点 SFT/GRPO smoke 需真实 4x8 集群；正式入口 scripts/train.sh 已就绪"
+    }
+  },
+  "highest_passed": "ASSETS_READY",
+  "experiment": {
+    "experiment": "A",
+    "checks": [
+      {
+        "check": "resolved_config",
+        "status": "PASS",
+        "path": "/mnt/songzijun/SearchAgent-PostTraining/search_agent_latency/artifacts/runs/A",
+        "note": "train resolve 产物"
+      },
+      {
+        "check": "sft_train_parquet",
+        "status": "PASS",
+        "path": "/mnt/songzijun/SearchAgent-PostTraining/search_agent_latency/artifacts/data/A/sft_train.parquet",
+        "note": "8192 条教师示范"
+      },
+      {
+        "check": "rl_parquet",
+        "status": "PASS",
+        "path": "/mnt/songzijun/SearchAgent-PostTraining/search_agent_latency/artifacts/data/A/rl_train.parquet",
+        "note": "共享 RL 数据"
+      },
+      {
+        "check": "query_schedule",
+        "status": "PASS",
+        "path": "/mnt/songzijun/SearchAgent-PostTraining/search_agent_latency/artifacts/data/A/query_schedule.jsonl",
+        "note": "200x64 固定调度"
+      },
+      {
+        "check": "train_smoke",
+        "status": "NOT_RUN",
+        "path": "",
+        "note": "需真实 4x8 集群（本机静态检查不得声称已就绪）"
+      },
+      {
+        "check": "cluster_4x8",
+        "status": "FAIL",
+        "path": "",
+        "note": "四节点 32 卡"
+      }
+    ],
+    "device": {
+      "host": "hd1-cloudml-g8gm402-k8s-slave03-20241031.kscn.idc.xiaomi.com",
+      "gpu": "none (nvidia-smi unavailable)"
+    },
+    "status": "FAIL"
+  }
+}

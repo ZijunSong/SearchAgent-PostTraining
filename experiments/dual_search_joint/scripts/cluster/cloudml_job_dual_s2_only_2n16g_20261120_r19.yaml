@@ -1,0 +1,49 @@
+jobName: yewu-exp-dual-s2_only-2n16g-20261120-r19
+description: A2(s2_only) v1.2 重训 r19（2n16g，从 iter1 重跑）：r18(atdcf) failed=首个 S2 update 相 cuda:2 OOM（单行 teacher-forcing [T,vocab] fp32 log_softmax ~10GB × microbatch 8192 太大；已修 microbatch_tokens→2048 梯度累积语义不变）。更根本：r10-r17 的 S2 LoRA 因 old_log_probs 键错位从未更新过（第八灭），旧曲线作废故从 iter1 重跑。S2ReplayUpdater 键契约已 fail-loud + p99 指标接入，97 tests green。v1.2 binary_em 三档 1.1/0.1/0 + 2 epoch=2500 iters，S2 LoRA r16/a32 lr=1e-5，S1 恒冻结，每 100 iters checkpoint。
+accessType: PUBLIC
+tags:
+    - MemQA-General-V5
+imageConfig:
+    imageUrl: micr.cloud.mioffice.cn/songzijun/songzijun-cto:3050749-songzijun-cto
+    imageCommand: bash /mnt/songzijun/SearchAgent-PostTraining/experiments/dual_search_joint/scripts/cluster/cloudml_entry_dual_train.sh
+modelUri: ""
+juiceFsMountConfigs:
+    - volume: songzijun
+      juiceFsCluster: bj9-cloudml
+      subPath: /
+      mountPath: /mnt/songzijun
+      readOnly: false
+envConfigs:
+    - key: OUT
+      value: /mnt/songzijun/outputs/dual_s2_only_2n16g_20261120_r19
+    - key: SAL_ARM
+      value: s2_only
+queueId: "2334"
+priority: 5
+preemptible: false
+framework: pytorch
+resourceConfigs:
+    - nodeRole: worker
+      nodeNumber: 2
+      perNodeResourceSpec:
+        resourcePriority: GUARANTEED_PUBLIC
+        resourceName: cloudml.ng1gm402-8-8.20-224
+        resourceNumber: 8
+      elastic: false
+      preemptible: false
+enableTensorboard: false
+enableMetrics: false
+retryConfig:
+    enableRetry: false
+    maxRetryTimes: 0
+    policySets: []
+rdma: true
+alertConfig:
+    enableAlert: true
+    alertItems:
+        - alertConditions:
+            - FAILED
+          alertLevel: P2
+          alertReceivers:
+            persons:
+                - songzijun

@@ -1,0 +1,46 @@
+jobName: yewu-exp-searchagent-B-eval-1n4g-20261104-r1
+description: B-eval-r1（复用 A-eval=wxlqw 已验证模板 cloudml_entry_B_eval.sh）：3 模型（base/sft/rl）×
+  4 split（dev_quality/dev_latency/hotpot_eval/musique_eval）× quality profile（dev_latency
+  用 concurrency 8）。vLLM serve TP=4 每模型重启 + retrieval server 8790 + eval_driver 真实接线（A-eval
+  已验证）。rl 模型等 export_rl_r7（o3sm5 merger 进行中，entry 内置 120min 等待门）。OUT=outputs/searchagent-latency-B-eval。pri5
+  1n8g retry10 同 A-eval。
+accessType: PRIVATE
+imageConfig:
+  imageUrl: micr.cloud.mioffice.cn/songzijun/songzijun-cto:3050749-songzijun-cto
+  imageCommand: bash /mnt/songzijun/SearchAgent-PostTraining/search_agent_latency/scripts/cluster/cloudml_entry_B_eval.sh
+juiceFsMountConfigs:
+- volume: songzijun
+  juiceFsCluster: bj9-cloudml
+  subPath: /
+  mountPath: /mnt/songzijun
+  readOnly: false
+envConfigs:
+- key: PYTHONUNBUFFERED
+  value: '1'
+queueId: '2334'
+priority: 5
+preemptible: false
+framework: pytorch
+resourceConfigs:
+- nodeRole: worker
+  nodeNumber: 1
+  perNodeResourceSpec:
+    resourcePriority: GUARANTEED_PUBLIC
+    resourceName: cloudml.ng1gm402-8-8.20-224
+    resourceNumber: 8
+retryConfig:
+  enableRetry: true
+  maxRetryTimes: 10
+  policySets:
+  - JobFailed
+enableTensorboard: false
+enableMetrics: false
+alertConfig:
+  enableAlert: true
+  alertItems:
+  - alertConditions:
+    - FAILED
+    alertLevel: P2
+    alertReceivers:
+      persons:
+      - songzijun

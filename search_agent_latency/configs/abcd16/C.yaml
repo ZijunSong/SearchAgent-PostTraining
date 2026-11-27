@@ -1,0 +1,7 @@
+# C 覆盖层（指南 §13.3）：启用前缀监督数据；首版不改 reward
+schema_version: abcd16_v1
+experiment: C
+contract:
+  early_exit: true
+data:
+  sft_variant: evidence_prefix_v1
